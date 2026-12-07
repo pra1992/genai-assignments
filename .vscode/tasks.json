@@ -1,0 +1,738 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Install Phase 1 dependencies",
+			"type": "shell",
+			"command": "npm install",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build Phase 1",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			]
+		},
+		{
+			"label": "Run Phase 1 dev server",
+			"type": "shell",
+			"command": "npm run dev",
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build Phase 2",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			]
+		},
+		{
+			"label": "Build Phase 3",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			]
+		},
+		{
+			"label": "Install Phase 4 dependencies",
+			"type": "shell",
+			"command": "npm install multer pdf-parse && npm install -D @types/multer",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Install Multer and PDF parser",
+			"type": "shell",
+			"command": "npm install multer pdf-parse",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Install Multer types",
+			"type": "shell",
+			"command": "npm install -D @types/multer",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build Phase 4",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			]
+		},
+		{
+			"label": "Test Phase 4 PDF upload",
+			"type": "shell",
+			"command": "curl.exe -X POST -F \"file=@D:\\Gen AI Tool Dev\\Day6\\Resumes\\Resumes (1)\\Resumes\\C-Priyanka QA Automation resume.pdf\" http://localhost:3000/v1/resume/upload",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Copy PDF test fixture",
+			"type": "shell",
+			"command": "Copy-Item -LiteralPath 'D:\\Gen AI Tool Dev\\Day6\\Resumes\\Resumes (1)\\Resumes\\C-Priyanka QA Automation resume.pdf' -Destination 'D:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\uploads\\C-Priyanka QA Automation resume.pdf'",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Name PDF test fixture",
+			"type": "shell",
+			"command": "Copy-Item -LiteralPath 'D:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\uploads\\C-Priyanka QA Automation resume.pdf' -Destination 'D:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\uploads\\test-resume.pdf'",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Retest Phase 4 PDF upload",
+			"type": "shell",
+			"command": "curl.exe -X POST -F \"file=@uploads/test-resume.pdf\" http://localhost:3000/v1/resume/upload",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Test missing upload file",
+			"type": "shell",
+			"command": "curl.exe -X POST http://localhost:3000/v1/resume/upload",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Create invalid upload fixture",
+			"type": "shell",
+			"command": "Set-Content -LiteralPath 'D:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\uploads\\invalid.txt' -Value 'This is not a PDF.'",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Test invalid upload file",
+			"type": "shell",
+			"command": "curl.exe -X POST -F \"file=@uploads/invalid.txt\" http://localhost:3000/v1/resume/upload",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Create oversized PDF fixture",
+			"type": "shell",
+			"command": "fsutil file createnew 'D:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\uploads\\too-large.pdf' 6000000",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Test oversized upload",
+			"type": "shell",
+			"command": "curl.exe -X POST -F \"file=@uploads/too-large.pdf\" http://localhost:3000/v1/resume/upload",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Clean Phase 4 fixtures",
+			"type": "shell",
+			"command": "Remove-Item -LiteralPath 'D:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\uploads\\invalid.txt','D:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\uploads\\too-large.pdf','D:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\uploads\\test-resume.pdf','D:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\uploads\\C-Priyanka QA Automation resume.pdf' -Force",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build Phase 4 fix",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			]
+		},
+		{
+			"label": "Rebuild Phase 4 fix",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			]
+		},
+		{
+			"label": "Verify wrong upload field",
+			"type": "shell",
+			"command": "curl.exe -X POST -F \"resume=@uploads/e27c2b04-04b3-4118-ba45-bbdb16fe2ec3.pdf\" http://localhost:3000/v1/resume/upload",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check wrong-field HTTP status",
+			"type": "shell",
+			"command": "curl.exe -s -o - -w \"`nHTTP %{http_code}\" -X POST -F \"resume=@uploads/e27c2b04-04b3-4118-ba45-bbdb16fe2ec3.pdf\" http://localhost:3000/v1/resume/upload",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check upload field status",
+			"type": "shell",
+			"command": "curl.exe -s -o $env:TEMP\\wrong-upload.txt -w \"%{http_code}\" -X POST -F \"resume=@uploads/e27c2b04-04b3-4118-ba45-bbdb16fe2ec3.pdf\" http://localhost:3000/v1/resume/upload",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build Phase 5",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			]
+		},
+		{
+			"label": "Test Phase 5 PDF extraction",
+			"type": "shell",
+			"command": "curl.exe -X POST -F \"file=@uploads/e27c2b04-04b3-4118-ba45-bbdb16fe2ec3.pdf\" http://localhost:3000/v1/resume/extract",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Clean Phase 5 PDF fixtures",
+			"type": "shell",
+			"command": "Remove-Item -LiteralPath 'D:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\uploads\\e27c2b04-04b3-4118-ba45-bbdb16fe2ec3.pdf','D:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\uploads\\e3e0a40e-9669-448c-b0bd-d22481a34ec7.pdf' -Force",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build upload field fix",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			]
+		},
+		{
+			"label": "Build Phase 6",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			]
+		},
+		{
+			"label": "Test text cleaning endpoint",
+			"type": "shell",
+			"command": "curl.exe -X POST -H \"Content-Type: application/json\" -d \"{`\"rawText`\":`\"Rajesh Mohan Kumar\\n\\n\\nTest Architect & Senior Agentic Test Engineer   \\n RAG`\"}\" http://localhost:3000/v1/resume/clean",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Create clean test JSON",
+			"type": "shell",
+			"command": "Set-Content -LiteralPath 'D:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\clean-request.json' -Value '{\"rawText\":\"Rajesh Mohan Kumar\\n\\n\\nTest Architect & Senior Agentic Test Engineer   \\n RAG\"}'",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Retest text cleaning endpoint",
+			"type": "shell",
+			"command": "curl.exe -X POST -H \"Content-Type: application/json\" --data-binary '@clean-request.json' http://localhost:3000/v1/resume/clean",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Native test text cleaning",
+			"type": "shell",
+			"command": "Invoke-RestMethod -Uri 'http://localhost:3000/v1/resume/clean' -Method Post -ContentType 'application/json' -InFile 'D:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\clean-request.json'",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify text cleaning response",
+			"type": "shell",
+			"command": "Invoke-RestMethod -Uri 'http://localhost:3000/v1/resume/clean' -Method Post -ContentType 'application/json' -InFile 'D:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\clean-request.json'",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build Phase 7 utilities",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			]
+		},
+		{
+			"label": "Verify Phase 7 regex utilities",
+			"type": "shell",
+			"command": "node -e \"const r=require('./dist/modules/ingestion/utils/regex'); if(r.extractExperience('13+ years of experience')!==13) throw new Error('experience failed'); if(r.extractEmail('Contact rajesh@example.com')!== 'rajesh@example.com') throw new Error('email failed'); if(r.extractPhone('Call +91-9876543210')===null) throw new Error('phone failed'); console.log(JSON.stringify({experience:r.extractExperience('13+ years of experience'),email:r.extractEmail('Contact rajesh@example.com'),phone:r.extractPhone('Call +91-9876543210')}))\"",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run Phase 7 verification script",
+			"type": "shell",
+			"command": "node verify-phase7.js",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Rebuild regex utility fix",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			]
+		},
+		{
+			"label": "Rerun Phase 7 verification",
+			"type": "shell",
+			"command": "node verify-phase7.js",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build Phase 8",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			]
+		},
+		{
+			"label": "Test skills detection",
+			"type": "shell",
+			"command": "Invoke-RestMethod -Uri 'http://localhost:3000/v1/resume/skills' -Method Post -ContentType 'application/json' -InFile 'D:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\skills-request.json'",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Rebuild and test skill overlap fix",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			]
+		},
+		{
+			"label": "Retest deduplicated skill detection",
+			"type": "shell",
+			"command": "Invoke-RestMethod -Uri 'http://localhost:3000/v1/resume/skills' -Method Post -ContentType 'application/json' -Body '{\"rawText\":\"Experienced in Selenium WebDriver, Python, RAG, DeepEval and MCP (Model Context Protocol).\"}'",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify deduplicated skills",
+			"type": "shell",
+			"command": "Invoke-RestMethod -Uri 'http://localhost:3000/v1/resume/skills' -Method Post -ContentType 'application/json' -InFile 'D:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\skills-request.json'",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build Phase 9",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			]
+		},
+		{
+			"label": "Test deterministic resume parsing",
+			"type": "shell",
+			"command": "Invoke-RestMethod -Uri 'http://localhost:3000/v1/resume/parse' -Method Post -ContentType 'application/json' -InFile 'D:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\parse-request.json'",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect parsed resume JSON",
+			"type": "shell",
+			"command": "Invoke-RestMethod -Uri 'http://localhost:3000/v1/resume/parse' -Method Post -ContentType 'application/json' -InFile 'D:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\parse-request.json' | ConvertTo-Json -Depth 6",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build and verify Phase 9 fix",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			]
+		},
+		{
+			"label": "Verify education parsing fix",
+			"type": "shell",
+			"command": "Invoke-RestMethod -Uri 'http://localhost:3000/v1/resume/parse' -Method Post -ContentType 'application/json' -InFile 'D:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\parse-request.json' | ConvertTo-Json -Depth 6",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build Phase 10",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			]
+		},
+		{
+			"label": "Verify Phase 10 disabled route",
+			"type": "shell",
+			"command": "& 'D:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\verify-phase10.ps1'",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect Phase 10 response",
+			"type": "shell",
+			"command": "& 'D:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\verify-phase10.ps1'",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify Phase 10 response body",
+			"type": "shell",
+			"command": "node verify-phase10.mjs",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build Phase 10 fallback",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			]
+		},
+		{
+			"label": "Verify Phase 10 fallback route",
+			"type": "shell",
+			"command": "node verify-phase10.mjs",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build Resume RAG Backend",
+			"type": "shell",
+			"command": "npm run build",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Start Resume RAG Backend",
+			"type": "shell",
+			"command": "npm run dev",
+			"args": [],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Verify Resume RAG Health",
+			"type": "shell",
+			"command": "curl.exe",
+			"args": [
+				"-i",
+				"http://localhost:3000/v1/health"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify Resume Embedding Endpoint",
+			"type": "shell",
+			"command": "curl.exe",
+			"args": [
+				"-i",
+				"-X",
+				"POST",
+				"http://localhost:3000/v1/resume/embed",
+				"-H",
+				"Content-Type: application/json",
+				"-d",
+				"{\"name\":\"Rajesh Mohan Kumar\",\"role\":\"Test Architect\",\"skills\":[\"RAG\",\"MCP\"],\"company\":\"Testleaf\",\"rawText\":\"Rajesh Mohan Kumar is a Test Architect with RAG and MCP experience.\"}"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify Embedding with PowerShell",
+			"type": "shell",
+			"command": "powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"$body = @{ name='Rajesh Mohan Kumar'; role='Test Architect'; skills=@('RAG','MCP'); company='Testleaf'; rawText='Rajesh Mohan Kumar is a Test Architect with RAG and MCP experience.' } | ConvertTo-Json -Compress; Invoke-RestMethod -Uri 'http://localhost:3000/v1/resume/embed' -Method Post -ContentType 'application/json' -Body $body | ConvertTo-Json -Depth 5"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Test Embedding Endpoint",
+			"type": "shell",
+			"command": "Invoke-RestMethod",
+			"args": [
+				"-Uri",
+				"http://localhost:3000/v1/resume/embed",
+				"-Method",
+				"Post",
+				"-ContentType",
+				"application/json",
+				"-Body",
+				"'{\\\"name\\\":\\\"Rajesh Mohan Kumar\\\",\\\"role\\\":\\\"Test Architect\\\",\\\"skills\\\":[\\\"RAG\\\",\\\"MCP\\\"],\\\"company\\\":\\\"Testleaf\\\",\\\"rawText\\\":\\\"Rajesh Mohan Kumar is a Test Architect with RAG and MCP experience.\\\"}'"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Build Phase 12",
+			"type": "shell",
+			"command": "npm run build",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Test Resume Store",
+			"type": "shell",
+			"command": "Invoke-RestMethod",
+			"args": [
+				"-Uri",
+				"http://localhost:3000/v1/resume/store",
+				"-Method",
+				"Post",
+				"-ContentType",
+				"application/json",
+				"-Body",
+				"'{\\\"fileName\\\":\\\"Phase12_Test_Resume.pdf\\\",\\\"resume\\\":{\\\"name\\\":\\\"Rajesh Mohan Kumar\\\",\\\"role\\\":\\\"Test Architect & Senior Agentic Test Engineer\\\",\\\"skills\\\":[\\\"RAG\\\",\\\"DeepEval\\\",\\\"MCP (Model Context Protocol)\\\"]},\\\"rawText\\\":\\\"Rajesh Mohan Kumar Test Architect RAG DeepEval MCP experience\\\",\\\"embedding\\\":[]}"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify Resume Store Endpoint",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const body={fileName:'Phase12_Test_Resume.pdf',resume:{name:'Rajesh Mohan Kumar',role:'Test Architect & Senior Agentic Test Engineer',skills:['RAG','DeepEval','MCP (Model Context Protocol)']},rawText:'Rajesh Mohan Kumar Test Architect RAG DeepEval MCP experience',embedding:Array(1536).fill(0)}; fetch('http://localhost:3000/v1/resume/store',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(async r=>{console.log(r.status);console.log(await r.text())}).catch(e=>{console.error(e);process.exit(1)})"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify Phase12 Store",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const body={fileName:\"Phase12_Test_Resume.pdf\",resume:{name:\"Rajesh Mohan Kumar\",role:\"Test Architect\",skills:[\"RAG\",\"DeepEval\",\"MCP\"]},rawText:\"Rajesh Mohan Kumar Test Architect RAG DeepEval MCP experience\",embedding:Array(1536).fill(0)};fetch(\"http://localhost:3000/v1/resume/store\",{method:\"POST\",headers:{\"Content-Type\":\"application/json\"},body:JSON.stringify(body)}).then(async r=>{console.log(r.status);console.log(await r.text())}).catch(e=>{console.error(e);process.exit(1)})"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify Phase12 Store Simple",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const body={fileName:`Phase12_Test_Resume.pdf`,resume:{name:`Rajesh Mohan Kumar`,role:`Test Architect`,skills:[`RAG`,`DeepEval`,`MCP`]},rawText:`Rajesh Mohan Kumar Test Architect RAG DeepEval MCP experience`,embedding:Array(1536).fill(0)};fetch(`http://localhost:3000/v1/resume/store`,{method:`POST`,headers:{`Content-Type`:`application/json`},body:JSON.stringify(body)}).then(async r=>{console.log(r.status);console.log(await r.text())}).catch(e=>{console.error(e);process.exit(1)})"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify Phase12 Store Final",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const h={[`Content`,`Type`].join(`-`):`application/json`};const body={fileName:`Phase12_Test_Resume.pdf`,resume:{name:`Rajesh Mohan Kumar`,role:`Test Architect`,skills:[`RAG`,`DeepEval`,`MCP`]},rawText:`Rajesh Mohan Kumar Test Architect RAG DeepEval MCP experience`,embedding:Array(1536).fill(0)};fetch(`http://localhost:3000/v1/resume/store`,{method:`POST`,headers:h,body:JSON.stringify(body)}).then(async r=>{console.log(r.status);console.log(await r.text())}).catch(e=>{console.error(e);process.exit(1)})"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify Phase12 Store Success",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const h={};h[[`Content`,`-`,`Type`].join(``)]=`application/json`;const body={fileName:`Phase12_Test_Resume.pdf`,resume:{name:`Rajesh Mohan Kumar`,role:`Test Architect`,skills:[`RAG`,`DeepEval`,`MCP`]},rawText:`Rajesh Mohan Kumar Test Architect RAG DeepEval MCP experience`,embedding:Array(1536).fill(0)};fetch(`http://localhost:3000/v1/resume/store`,{method:`POST`,headers:h,body:JSON.stringify(body)}).then(async r=>{console.log(r.status);console.log(await r.text())}).catch(e=>{console.error(e);process.exit(1)})"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify Phase12 Duplicate and MongoDB",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"require(`dotenv`).config();const {MongoClient}=require(`mongodb`);(async()=>{const h={};h[[`Content`,`-`,`Type`].join(``)]=`application/json`;const body={fileName:`Phase12_Test_Resume.pdf`,resume:{name:`Rajesh Mohan Kumar`,role:`Test Architect`,skills:[`RAG`,`DeepEval`,`MCP`]},rawText:`Rajesh Mohan Kumar Test Architect RAG DeepEval MCP experience`,embedding:Array(1536).fill(0)};const r=await fetch(`http://localhost:3000/v1/resume/store`,{method:`POST`,headers:h,body:JSON.stringify(body)});const data=await r.json();console.log(`http=${r.status} duplicateResumeId=${data.resumeId}`);const c=new MongoClient(process.env.MONGODB_URI);await c.connect();const d=c.db(process.env.MONGODB_DB_NAME||`resume_rag`);const {ObjectId}=require(`mongodb`);const doc=await d.collection(`resumes`).findOne({_id:new ObjectId(data.resumeId)});console.log(JSON.stringify({found:!!doc,rawTextPresent:!!doc?.rawText,skills:Array.isArray(doc?.skills),embedding:Array.isArray(doc?.embedding),embeddingDimension:doc?.embedding?.length,embeddingModel:doc?.embeddingModel,documentCount:await d.collection(`resumes`).countDocuments({fileName:body.fileName,rawText:body.rawText})},null,2));await c.close()})().catch(e=>{console.error(e);process.exit(1)})"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Build Phase 13",
+			"type": "shell",
+			"command": "npm run build",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Verify Phase13 Inject",
+			"type": "shell",
+			"command": "curl.exe",
+			"args": [
+				"-i",
+				"-X",
+				"POST",
+				"http://localhost:3000/v1/resume/inject",
+				"-F",
+				"file=@d:\\Gen AI Tool Dev\\Day6\\HRDataIngestionPipeline\\uploads\\a16d24e1-5189-41f5-ac54-26797484a976.pdf"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify Phase13 Stored Record",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"require(`dotenv`).config();const {MongoClient,ObjectId}=require(`mongodb`);(async()=>{const c=new MongoClient(process.env.MONGODB_URI);await c.connect();const d=c.db(process.env.MONGODB_DB_NAME||`resume_rag`);const id=`6b1689f0c54f6827159fcdab`;const doc=await d.collection(`resumes`).findOne({_id:new ObjectId(id)});console.log(JSON.stringify({found:!!doc,rawTextPresent:!!doc?.rawText,skills:Array.isArray(doc?.skills),embedding:Array.isArray(doc?.embedding),embeddingDimension:doc?.embedding?.length,embeddingModel:doc?.embeddingModel,fileName:doc?.fileName},null,2));await c.close()})().catch(e=>{console.error(e);process.exit(1)})"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Test Phase 14 Errors",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"--test",
+				"tests\\phase14-errors.test.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify Phase14 Live Missing File",
+			"type": "shell",
+			"command": "curl.exe",
+			"args": [
+				"-i",
+				"-X",
+				"POST",
+				"http://localhost:3000/v1/resume/inject"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify Phase15 Logging",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"--test",
+				"tests\\phase14-errors.test.cjs",
+				"tests\\phase15-logging.test.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Run Phase16 Tests",
+			"type": "shell",
+			"command": "npm test",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Run Phase16 Live Synthetic Test",
+			"type": "shell",
+			"command": "$env:RUN_LIVE_INGESTION_TEST = '1'; node --test tests\\phase16-live.test.cjs",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify Phase16 DB Health",
+			"type": "shell",
+			"command": "curl.exe",
+			"args": [
+				"-i",
+				"http://localhost:3000/v1/health/db"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verify Ingestion Gate Record",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"require(`dotenv`).config();const {MongoClient,ObjectId}=require(`mongodb`);(async()=>{const c=new MongoClient(process.env.MONGODB_URI);try{await c.connect();const d=await c.db(process.env.MONGODB_DB_NAME||`resume_rag`).collection(`resumes`).findOne({_id:new ObjectId(`6b16c22b2815d48ffaea1d76`)});if(!d){console.log(JSON.stringify({found:false}));process.exitCode=1;return}const norm=s=>s.toLowerCase().replace(/\\s+/g,` `).trim();const raw=typeof d.rawText===`string`?norm(d.rawText):``;const matches=s=>typeof s===`string`&&s.trim().length>0&&raw.includes(norm(s));console.log(JSON.stringify({found:true,rawTextPresent:!!raw,namePresent:typeof d.name===`string`&&!!d.name.trim(),nameMatchesExtractedText:matches(d.name),rolePresent:typeof d.role===`string`&&!!d.role.trim(),roleMatchesExtractedText:matches(d.role),skillsCount:Array.isArray(d.skills)?d.skills.length:0,skillsMatchExtractedText:Array.isArray(d.skills)&&d.skills.every(matches),embeddingValid:Array.isArray(d.embedding)&&d.embedding.length===1536&&d.embedding.every(Number.isFinite),embeddingDimension:d.embeddingDimension,embeddingModel:d.embeddingModel}));}finally{await c.close()}})().catch(()=>{console.error(`Database verification failed`);process.exitCode=1})"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Compare Stored Resume With Source",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"require(`dotenv`).config();const fs=require(`fs`);const path=require(`path`);const {MongoClient,ObjectId}=require(`mongodb`);const {ResumeParserService}=require(`./dist/modules/ingestion/services/ResumeParserService`);const {cleanResumeText}=require(`./dist/modules/ingestion/utils/textCleaner`);(async()=>{const c=new MongoClient(process.env.MONGODB_URI);try{await c.connect();const doc=await c.db(process.env.MONGODB_DB_NAME||`resume_rag`).collection(`resumes`).findOne({_id:new ObjectId(`6b16c22b2815d48ffaea1d76`)});if(!doc){console.log(JSON.stringify({found:false}));process.exitCode=1;return}const root=String.raw`D:\\Gen AI Tool Dev\\Day6\\Resumes\\Resumes (1)\\Resumes`;const file=path.join(root,path.basename(doc.fileName));if(!fs.existsSync(file)){console.log(JSON.stringify({found:true,sourceFileFound:false}));return}const text=cleanResumeText(await new ResumeParserService().extractTextFromPdf(file));const norm=s=>s.toLowerCase().replace(/\\s+/g,` `).trim();const contains=s=>typeof s===`string`&&s.trim().length>0&&norm(text).includes(norm(s));console.log(JSON.stringify({found:true,sourceFileFound:true,extractedTextMatchesStored:text===doc.rawText,namePresent:typeof doc.name===`string`&&!!doc.name.trim(),roleMatchesSource:contains(doc.role),skillsMatchSource:Array.isArray(doc.skills)&&doc.skills.every(contains)}));}finally{await c.close()}})().catch(()=>{console.error(`Source comparison failed`);process.exitCode=1})"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		}
+	]
+}
