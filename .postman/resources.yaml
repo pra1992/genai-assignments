@@ -1,0 +1,7 @@
+# Use this workspace to collaborate
+workspace:
+  id: 36bc426a-b78b-4b01-8e7c-2d1fca149c53
+
+localResources:
+  collections:
+    - ../HRDataRAGApplicationBackend.postman_collection.json

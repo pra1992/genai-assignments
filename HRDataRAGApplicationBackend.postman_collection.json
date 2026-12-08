@@ -314,12 +314,44 @@
       "response": []
     },
     {
-      "name": "New Request",
+      "name": "BulkUploadCheck",
       "request": {
-        "method": "GET",
+        "method": "POST",
         "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "files",
+              "type": "file",
+              "src": [
+                "/D:/Gen AI Tool Dev/Day6/HRDataIngestionPipeline/src/Repository/Resumes/Indhumathi_S 1.pdf",
+                "/D:/Gen AI Tool Dev/Day6/HRDataIngestionPipeline/src/Repository/Resumes/Clement official Resume.pdf",
+                "/D:/Gen AI Tool Dev/Day6/HRDataIngestionPipeline/src/Repository/Resumes/Blue Neutral Simple Minimalist Professional Web Developer Resume_20260124_184109_0000.pdf",
+                "/D:/Gen AI Tool Dev/Day6/HRDataIngestionPipeline/src/Repository/Resumes/Keerthi resume-1 (1).pdf",
+                "/D:/Gen AI Tool Dev/Day6/HRDataIngestionPipeline/src/Repository/Resumes/Khaleelur Rahman_ Resume.pdf",
+                "/D:/Gen AI Tool Dev/Day6/HRDataIngestionPipeline/src/Repository/Resumes/Naukri_AravindKumarR[3y_4m].pdf",
+                "/D:/Gen AI Tool Dev/Day6/HRDataIngestionPipeline/src/Repository/Resumes/Naukri_MVijayapandiyan[6y_6m] (1) (1).pdf",
+                "/D:/Gen AI Tool Dev/Day6/HRDataIngestionPipeline/src/Repository/Resumes/YAMINI S Updated Resume (2).pdf",
+                "/D:/Gen AI Tool Dev/Day6/HRDataIngestionPipeline/src/Repository/Resumes/Yugesh - SEO.pdf",
+                "/D:/Gen AI Tool Dev/Day6/HRDataIngestionPipeline/src/Repository/Resumes/White Minimalist Resume (1).pdf"
+              ]
+            }
+          ]
+        },
         "url": {
-          "raw": ""
+          "raw": "http://localhost:3000/v1/resume/inject/batch",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "resume",
+            "inject",
+            "batch"
+          ]
         }
       },
       "response": []
