@@ -1,0 +1,462 @@
+{
+  "info": {
+    "_postman_id": "324dafd8-08c4-4c84-8062-77f0c03f1dfe",
+    "name": "HRDBRetrievalBackendCollection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "45876105",
+    "_collection_link": "https://go.postman.co/collection/45876105-324dafd8-08c4-4c84-8062-77f0c03f1dfe?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "phase1IngestionPrechecks",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/v1/search/readiness",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "search",
+            "readiness"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "phase2RetrievalModuleScaffoldCreation",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/v1/search/readiness",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "search",
+            "readiness"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "phase3GenerateEmbeddingsForUserSearchQuery",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"model\": \"text-embedding-3-small\",\r\n    \"input\": \"senior agentic QA architect with RAG, DeepEval and MCP experience\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/v1/embeddings",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "embeddings"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "phase4RepositoryCheckForRetrievedResumes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/v1/search/readiness",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "search",
+            "readiness"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "phase5PerformBM25OrAtlasSearch",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"query\": \"Selenium\",\r\n  \"topK\": 20,\r\n  \"filters\": {\r\n    \"minYearsExperience\": 3\r\n  }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/v1/search/bm25",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "search",
+            "bm25"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "phase6MongoDBVectorSearch",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"query\": \"Selenium\",\r\n  \"topK\": 20\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/v1/search/vector",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "search",
+            "vector"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "phase8HybridSearchImplementation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"query\": \"Selenium API Testing\",\r\n  \"topK\": 20,\r\n  \"filters\": { \"minYearsExperience\": 3 }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/v1/search/hybrid",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "search",
+            "hybrid"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "phase9MergeSearchResults(BM25,Vector)Deduplicate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"query\": \"Selenium API Testing\",\r\n    \"topK\": 20,\r\n    \"filters\": {\r\n        \"minYearsExperience\": 3\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/v1/search/candidates",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "search",
+            "candidates"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "phase11LLMRerankingEndpoint",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"query\": \"Need a senior QA architect experienced in RAG, DeepEval, MCP and enterprise GenAI governance\",\r\n  \"candidates\": [\r\n    {\r\n      \"resumeId\": \"691db80aa895776f97b6eca6\",\r\n      \"snippet\": \"Test Architect with 13+ years, RAG, DeepEval, MCP, Agentic QA System, LLM Evaluation...\"\r\n    }\r\n  ],\r\n  \"topK\": 10\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/v1/search/rerank",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "search",
+            "rerank"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "phase12GenerateCandidateFitSummary",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"query\": \"Senior QA architect with GenAI RAG and evaluation experience\",\r\n    \"candidate\": {\r\n        \"resumeId\": \"691db80aa895776f97b6eca6\",\r\n        \"snippet\": \"13+ years ... RAG ... DeepEval ... MCP ... Agentic QA System ...\"\r\n    },\r\n    \"style\": \"short\",\r\n    \"maxTokens\": 150\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/v1/search/summarize",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "search",
+            "summarize"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "phase14FinalSearchEndpoint",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"query\": \"Automation Engineer with Selenium Experience\",\r\n    \"filters\": {\r\n        \"minYearsExperience\": 10\r\n    },\r\n    \"options\": {\r\n        \"bm25TopK\": 20,\r\n        \"vectorTopK\": 20,\r\n        \"rerankTopN\": 10,\r\n        \"finalTopK\": 5,\r\n        \"summarize\": true,\r\n        \"summaryStyle\": \"short\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/v1/search",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "search"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "phase15FallBackMechanism",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"query\": \"Automation Engineer with Selenium Experience\",\r\n    \"filters\": {\r\n        \"minYearsExperience\": 10\r\n    },\r\n    \"options\": {\r\n        \"bm25TopK\": 20,\r\n        \"vectorTopK\": 20,\r\n        \"rerankTopN\": 10,\r\n        \"finalTopK\": 5,\r\n        \"summarize\": true,\r\n        \"summaryStyle\": \"short\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/v1/search",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "search"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "phase16LoggingAndTimings",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-request-id",
+            "value": "my-test-logger"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"query\": \"Automation Engineer with Selenium Experience\",\r\n    \"filters\": {\r\n        \"minYearsExperience\": 10\r\n    },\r\n    \"options\": {\r\n        \"bm25TopK\": 20,\r\n        \"vectorTopK\": 20,\r\n        \"rerankTopN\": 10,\r\n        \"finalTopK\": 5,\r\n        \"summarize\": true,\r\n        \"summaryStyle\": \"short\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/v1/search",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "search"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "phase17OptimizationErrorHandling",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-request-id",
+            "value": "my-test-ErrorHandling"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"query\": \"\",\r\n    \"filters\": {\r\n        \"minYearsExperience\": 10\r\n    },\r\n    \"options\": {\r\n        \"bm25TopK\": 20,\r\n        \"vectorTopK\": 20,\r\n        \"rerankTopN\": 10,\r\n        \"finalTopK\": 5,\r\n        \"summarize\": true,\r\n        \"summaryStyle\": \"short\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/v1/search",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "search"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
