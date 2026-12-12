@@ -1,0 +1,15 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.retrievalRoutes = void 0;
+const express_1 = require("express");
+const retrievalController_1 = require("../controllers/retrievalController");
+exports.retrievalRoutes = (0, express_1.Router)();
+exports.retrievalRoutes.get("/search/readiness", retrievalController_1.retrievalController.readiness);
+exports.retrievalRoutes.post("/embeddings", retrievalController_1.retrievalController.embedQuery);
+exports.retrievalRoutes.post("/search/bm25", retrievalController_1.retrievalController.bm25);
+exports.retrievalRoutes.post("/search/vector", retrievalController_1.retrievalController.vector);
+exports.retrievalRoutes.post("/search/hybrid", retrievalController_1.retrievalController.hybrid);
+exports.retrievalRoutes.post("/search/candidates", retrievalController_1.retrievalController.candidates);
+exports.retrievalRoutes.post("/search/rerank", retrievalController_1.retrievalController.rerank);
+exports.retrievalRoutes.post("/search/summarize", retrievalController_1.retrievalController.summarize);
+exports.retrievalRoutes.post("/search", retrievalController_1.retrievalController.search);

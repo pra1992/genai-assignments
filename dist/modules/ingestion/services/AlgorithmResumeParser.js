@@ -3,6 +3,10 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AlgorithmResumeParser = void 0;
 const skills_1 = require("../../../config/skills");
 const regex_1 = require("../utils/regex");
+const resumeName_1 = require("../utils/resumeName");
+const resumeExperience_1 = require("../utils/resumeExperience");
+const ROLE_WORDS = /engineer|architect|developer|tester|analyst|manager|consultant|specialist|associate|executive|officer|administrator|coordinator|designer|recruiter|accountant|intern\b|lead\b|director|supervisor|assistant|programmer|scientist|marketer|writer|editor|technician/i;
+const BULLET = /^\s*[•●▪◦\-*–]/;
 class AlgorithmResumeParser {
     parseResume(rawText) {
         const lines = rawText
@@ -10,7 +14,7 @@ class AlgorithmResumeParser {
             .split("\n")
             .map((line) => line.replace(/\s+/g, " ").trim())
             .filter(Boolean);
-        const name = this.findName(lines);
+        const name = (0, resumeName_1.resumeNameFromText)(lines);
         const role = this.findRole(lines);
         const company = this.findCompany(lines);
         const education = this.findEducation(lines);
@@ -20,7 +24,7 @@ class AlgorithmResumeParser {
         ];
         const totalExperience = experienceMatches.length > 0
             ? Math.max(...experienceMatches.map((match) => Number(match[1])))
-            : null;
+            : (0, resumeExperience_1.experienceFromDateRanges)(lines);
         const jobTitles = this.findJobTitles(lines);
         return {
             name,
@@ -37,15 +41,6 @@ class AlgorithmResumeParser {
             experienceSummary: null
         };
     }
-    findName(lines) {
-        const header = lines[0];
-        if (!header || /resume|curriculum|@|tel|phone/i.test(header)) {
-            return null;
-        }
-        return /^[A-Z][A-Za-z]+(?:\s+[A-Z][A-Za-z.]*){1,4}$/.test(header)
-            ? header
-            : null;
-    }
     findRole(lines) {
         const excluded = [
             "PROFESSIONAL SUMMARY",
@@ -54,22 +49,56 @@ class AlgorithmResumeParser {
             "EDUCATION",
             "ACHIEVEMENTS"
         ];
-        const candidates = lines.filter((line) => /engineer|architect|developer|tester|analyst|manager|consultant|specialist|associate/i.test(line) &&
+        const candidates = lines.filter((line) => ROLE_WORDS.test(line) &&
             !excluded.includes(line.toUpperCase()) &&
-            !line.includes("•"));
-        return candidates[0] ?? null;
+            !BULLET.test(line) &&
+            !line.includes("•") &&
+            line.length <= 120);
+        const role = candidates[0] ?? this.roleBelowName(lines);
+        return role ? role.replace(/\s+from\s+.*$/i, "").trim() || null : null;
+    }
+    // Short title-like line right under the name, e.g. "Test Engineer" or "Digital Marketer".
+    roleBelowName(lines) {
+        const nameIndex = lines.findIndex((line) => (0, resumeName_1.resumeNameFromText)([line]) !== null);
+        const next = lines[nameIndex + 1];
+        if (nameIndex >= 0 &&
+            nameIndex < 5 &&
+            next &&
+            next.split(/\s+/).length <= 5 &&
+            !/[@\d:|]|https?:|^(?:summary|profile|objective|skills|education|experience|contact|about)/i.test(next)) {
+            return next;
+        }
+        return null;
     }
     findCompany(lines) {
-        const experienceIndex = lines.findIndex((line) => line.toUpperCase() === "PROFESSIONAL EXPERIENCE");
-        if (experienceIndex < 0)
-            return null;
-        for (let index = experienceIndex + 1; index < lines.length; index += 1) {
+        const experienceIndex = lines.findIndex((line) => /^(?:professional\s+|work\s+|employment\s+|career\s+)?(?:experience|history)\s*:?$|^work\s+history$|^employment(?:\s+history)?\s*:?$/i.test(line));
+        const start = experienceIndex >= 0 ? experienceIndex + 1 : 0;
+        for (let index = start; index < lines.length; index += 1) {
             const line = lines[index];
-            if (line &&
-                !/\d{2}\/\d{4}|project:|key responsibilities/i.test(line) &&
-                !/engineer|architect|developer|tester|analyst|manager|consultant|specialist|associate/i.test(line)) {
-                return line;
+            if (experienceIndex >= 0 && /^(?:education|skills|projects?|certifications?|achievements)\s*:?$/i.test(line)) {
+                break;
             }
+            if (BULLET.test(line) || line.length > 100)
+                continue;
+            const withoutDates = line
+                .replace(/\(?\b(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+)?(?:\d{1,2}\s*[/.-]\s*)?(?:19|20)\d{2}\b.*$/iu, "")
+                .replace(/[|,\-\u2013\s]+$/u, "")
+                .trim();
+            if (!withoutDates || /project:|key responsibilities|responsibilities:/i.test(line))
+                continue;
+            if (ROLE_WORDS.test(withoutDates)) {
+                const atMatch = withoutDates.match(/\s(?:at|@)\s+(.+)$/i) ??
+                    withoutDates.match(/[|,]\s*([^|,]+)$/);
+                if (atMatch && !ROLE_WORDS.test(atMatch[1]))
+                    return atMatch[1].trim();
+                continue;
+            }
+            if (experienceIndex < 0 && !/\b(?:pvt|ltd|inc|llc|technologies|solutions|systems|services|corp|limited|labs|software)\b/i.test(withoutDates)) {
+                continue;
+            }
+            if (/[.:]$/.test(withoutDates) || withoutDates.split(/\s+/).length > 10)
+                continue;
+            return withoutDates;
         }
         return null;
     }

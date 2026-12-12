@@ -1,10 +1,9 @@
-function syntheticResumePdf() {
-  const lines = [
-    "Alex Sample",
-    "Software Engineer",
-    "Skills: Python, MongoDB, Postman",
-    "5 years experience"
-  ];
+function syntheticResumePdf(lines = [
+  "Alex Sample",
+  "Software Engineer",
+  "Skills: Python, MongoDB, Postman",
+  "5 years experience"
+]) {
   const stream = `BT /F1 14 Tf 72 750 Td 18 TL ${lines.map((line) => `(${line}) Tj T*`).join(" ")} ET`;
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",

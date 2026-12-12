@@ -16,6 +16,7 @@ function logger(req, res, next) {
                 : {}),
             statusCode: res.statusCode,
             durationMs,
+            ...(res.locals.componentTimings ? { componentTimings: res.locals.componentTimings } : {}),
             ...(res.locals.ingestionTimings || {})
         }));
     });

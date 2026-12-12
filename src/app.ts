@@ -4,7 +4,9 @@ import { errorHandler } from "./middleware/errorHandler";
 import { logger } from "./middleware/logger";
 import { requestId } from "./middleware/requestId";
 import { getDatabaseStatus } from "./config/database";
+import { env } from "./config/env";
 import { ingestionRoutes } from "./modules/ingestion/routes/ingestionRoutes";
+import { retrievalRoutes } from "./modules/retrieval/routes/retrievalRoutes";
 
 export const app = express();
 
@@ -12,7 +14,7 @@ app.disable("x-powered-by");
 app.use(requestId);
 app.use(logger);
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: env.jsonBodyLimit }));
 
 app.get("/v1/health", (_req, res) => {
   res.status(200).json({
@@ -46,6 +48,7 @@ app.get("/v1/health/db", async (_req, res) => {
 });
 
 app.use("/v1", ingestionRoutes);
+app.use("/v1", retrievalRoutes);
 
 app.use((_req, res) => {
   res.status(404).json({

@@ -1,14 +1,13 @@
 # HR Data RAG Backend
 
-A Node.js and TypeScript backend for ingesting PDF resumes into MongoDB and preparing them for retrieval-augmented generation (RAG). The current implementation covers the ingestion side of that workflow: it extracts resume text, cleans and parses it, generates an embedding, and stores the result with structured fields.
-
-> **Current scope:** resume ingestion and embedding persistence are implemented. Resume search/retrieval, vector similarity queries, and LLM-generated answers are not implemented yet.
+A Node.js and TypeScript backend for ingesting PDF resumes into MongoDB and searching them with retrieval-augmented generation (RAG) techniques. It extracts resume text, cleans and parses it, generates and stores embeddings, then supports BM25 and vector retrieval, hybrid ranking, and optional LLM-based candidate summaries.
 
 ## Contents
 
 - [Capabilities](#capabilities)
 - [Architecture](#architecture)
 - [Ingestion lifecycle](#ingestion-lifecycle)
+- [Retrieval implementation](#retrieval-implementation)
 - [Requirements and setup](#requirements-and-setup)
 - [Configuration](#configuration)
 - [Run and test](#run-and-test)
@@ -28,6 +27,8 @@ A Node.js and TypeScript backend for ingesting PDF resumes into MongoDB and prep
 - Optional Groq-based LLM parsing, with deterministic-parser fallback in the full ingestion flow.
 - OpenAI embeddings generated from structured resume fields and cleaned text.
 - Resume metadata and embedding persistence in the MongoDB `resumes` collection.
+- BM25, vector, and hybrid resume search, with reciprocal-rank fusion and optional LLM-based re-ranking and summaries.
+- Retrieval readiness checks, query validation, experience filtering, fallback reporting, and per-stage search timings.
 - Single-file and sequential multi-file ingestion endpoints.
 - Request IDs, structured request logs, ingestion timings, and consistent error responses.
 - Unit, integration, and opt-in live tests using Node's built-in test runner.
@@ -72,6 +73,7 @@ The code is organized by responsibility:
 - **Ingestion routes/controllers:** expose individual pipeline steps for development and a composed ingestion path for normal use.
 - **Ingestion services:** extract PDF text, clean it, parse fields, and call the embedding provider.
 - **Repository:** performs duplicate lookup and inserts resume documents into MongoDB.
+- **Retrieval module:** queries Atlas Search and Atlas Vector Search indexes, fuses and re-ranks candidates, and optionally summarizes candidate fit.
 
 ## Ingestion lifecycle
 
@@ -89,11 +91,48 @@ When `USE_LLM_PARSER=true`, the composed ingestion flow tries the Groq parser fi
 
 The batch endpoint accepts up to 10 PDFs per request and processes them sequentially. A failure for one file is represented in that file's result and does not prevent subsequent files from being processed.
 
+## Retrieval implementation
+
+The retrieval module searches the same MongoDB collection used by ingestion. It combines lexical BM25 results from MongoDB Atlas Search with semantic nearest-neighbor results from Atlas Vector Search. Query embeddings are generated on demand with the configured OpenAI embedding model; stored resume embeddings are not regenerated during search.
+
+The end-to-end `POST /v1/search` flow:
+
+1. Validates the query, filters, and search options.
+2. Runs BM25 search and query-embedding/vector search in parallel.
+3. Merges and deduplicates candidates, then applies reciprocal-rank fusion to select a re-ranking pool.
+4. Uses the configured chat model to re-rank candidates. If a retrieval branch or the LLM re-ranker fails, the response reports warnings and uses the available retrieval results or a deterministic ordering.
+5. Loads candidate profiles and returns ranked results. If `options.summarize` is `true`, it also requests a query-grounded fit summary for each result.
+
+By default, the two retrieval branches each return up to 20 candidates, up to 10 candidates are re-ranked, and up to 5 results are returned. The request can override these limits with `options.bm25TopK`, `options.vectorTopK`, `options.rerankTopN`, and `options.finalTopK`. `options.summaryStyle` can be `short` or `detailed`. The only supported end-to-end filter is `filters.minYearsExperience`.
+
+### Configure MongoDB Atlas indexes
+
+Create both search indexes on the collection configured by `MONGODB_COLLECTION_NAME` (default: `resumes`):
+
+- **Atlas Search (BM25):** use [bm25-index.json](./src/modules/retrieval/bm25-index.json). The default index name is `resume_bm25_retrieval`; override it with `BM25_SEARCH_INDEX`.
+- **Atlas Vector Search:** use [vector-index.json](./src/modules/retrieval/vector-index.json). The default index name is `resume_vector_index`; override it with `VECTOR_SEARCH_INDEX`. Its vector dimensions must match `EMBEDDING_DIMENSION` (default `1536`), and the index must filter on `embeddingModel` and `embeddingDimension` so incompatible embeddings are excluded.
+
+Wait until both indexes are queryable before using the end-to-end search endpoint. The MongoDB database user needs permission to inspect index status and run Atlas Search and Vector Search queries. `GET /v1/search/readiness` reports whether retrieval is ready.
+
+### Search example
+
+```bash
+curl -X POST http://localhost:3000/v1/search \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "Senior QA architect with RAG, DeepEval and MCP experience",
+    "filters": { "minYearsExperience": 5 },
+    "options": { "summarize": true, "summaryStyle": "short" }
+  }'
+```
+
+The response contains ranked profiles, the retrieval sources used for each result (`bm25`, `vector`, or both), fallback warnings, and timings for embedding, retrieval, re-ranking, and summarization. See [Retrieval Module](./src/modules/retrieval/README.md) for additional index and data notes.
+
 ## Requirements and setup
 
 - Node.js 18 or newer (the project uses built-in `fetch`, `FormData`, and the `node:test` runner).
 - npm.
-- A MongoDB instance, such as a local server or MongoDB Atlas.
+- MongoDB; MongoDB Atlas is required for the retrieval indexes and search endpoints.
 - An OpenAI API key for embedding generation.
 - Optional: a Groq API key if enabling LLM parsing.
 
@@ -133,6 +172,11 @@ Configuration is loaded by `src/config/env.ts` via `dotenv`.
 | `openAI_API_KEY` | Empty | OpenAI API key; required when generating embeddings. Note the casing used by the current implementation. |
 | `openAI_EMBED_MODEL` | `text-embedding-3-small` | Embedding model name. Note the casing used by the current implementation. |
 | `EMBEDDING_DIMENSION` | `1536` | Expected vector size; vectors with another length are rejected. |
+| `MONGODB_COLLECTION_NAME` | `resumes` | MongoDB collection shared by ingestion and retrieval. |
+| `BM25_SEARCH_INDEX` | `resume_bm25_retrieval` | Name of the MongoDB Atlas Search index. |
+| `VECTOR_SEARCH_INDEX` | `resume_vector_index` | Name of the MongoDB Atlas Vector Search index. |
+| `openAI_CHAT_MODEL` | `gpt-4o-mini` | OpenAI chat model used for re-ranking and optional summaries. |
+| `MAX_SEARCH_QUERY_LENGTH` | `1000` | Maximum accepted search query length. |
 | `USE_LLM_PARSER` | `false` | Enables the optional Groq parser for the composed ingestion flow. |
 | `GROQ_API_KEY` | Empty | Groq API key used when LLM parsing is enabled. |
 | `GROQ_MODEL` | `meta-llama/llama-4-scout-17b-16e-instruct` | Groq chat model. |
@@ -150,7 +194,7 @@ npm test
 
 This compiles TypeScript with `tsc` and then runs the `tests/*.test.cjs` files using `node --test`. Unit and integration tests use synthetic resume content and mock the external API/database boundaries.
 
-There is also a live integration test that writes to MongoDB and calls OpenAI. It is skipped unless explicitly enabled:
+The live ingestion integration test writes to MongoDB and calls OpenAI. It is skipped unless explicitly enabled:
 
 ```powershell
 $env:RUN_LIVE_INGESTION_TEST = "1"
@@ -158,6 +202,15 @@ npm test
 ```
 
 Only enable the live test when `.env` contains valid service credentials and you intend to create and remove a temporary synthetic test document in the configured database. The test removes the document it creates.
+
+The live retrieval test requires an already-ingested sample resume and queryable Atlas indexes. It is skipped unless enabled:
+
+```powershell
+$env:RUN_LIVE_RETRIEVAL_TEST = "1"
+npm test
+```
+
+The test searches `/v1/search` with summaries enabled. Set `LIVE_EXPECTED_NAME` to override its default expected candidate name (`Rajesh Mohan Kumar`). Run it only with valid MongoDB, OpenAI embedding, and OpenAI chat configuration.
 
 ## HTTP API
 
@@ -178,6 +231,15 @@ All routes are prefixed with `/v1`. JSON endpoints use `Content-Type: applicatio
 | `POST` | `/resume/store` | Store supplied `fileName`, `rawText`, `resume` metadata, and an embedding vector. |
 | `POST` | `/resume/inject` | Complete single-PDF ingestion; multipart field `file`. |
 | `POST` | `/resume/inject/batch` | Ingest 1–10 PDFs; repeat multipart field `files`. |
+| `GET` | `/search/readiness` | Reports whether the retrieval indexes and embedding configuration are ready. |
+| `POST` | `/embeddings` | Generate an embedding for JSON `{ "input": "..." }`. |
+| `POST` | `/search/bm25` | Search resumes using Atlas Search; accepts `query`, optional `topK`, and optional `filters.minYearsExperience`. |
+| `POST` | `/search/vector` | Search using an on-demand query embedding and Atlas Vector Search; accepts only `query` and optional `topK`. |
+| `POST` | `/search/hybrid` | Debug endpoint returning separate BM25 and vector result lists and retrieval timings. |
+| `POST` | `/search/candidates` | Return the merged, deduplicated hybrid candidate pool and timings. |
+| `POST` | `/search/rerank` | Re-rank a supplied candidate list with the configured chat model. |
+| `POST` | `/search/summarize` | Generate a query-grounded summary for a supplied candidate. |
+| `POST` | `/search` | Run the complete hybrid retrieval, fusion, re-ranking, and optional summarization flow. |
 
 ### Complete ingestion example
 
@@ -294,6 +356,14 @@ src/
     services/                         PDF, parser, embedding, ingestion services
     types/                            Parsed resume types
     utils/                            Text cleaning and regex helpers
+  modules/retrieval/
+    controllers/                      Retrieval and search HTTP handlers
+    repositories/                     Atlas Search, vector, and profile queries
+    routes/                           Search API route definitions
+    services/                         Hybrid search, ranking, and summaries
+    bm25-index.json                   Atlas Search index definition
+    vector-index.json                 Atlas Vector Search index definition
+    README.md                         Retrieval index and data notes
 tests/
   fixtures/                            Synthetic PDF fixture
   phase14-errors.test.cjs              Error contracts and failure cases
@@ -307,12 +377,10 @@ TypeScript source is compiled from `src/` into `dist/` using the strict compiler
 
 ## Current limitations and next boundary
 
-- There are no retrieval or query endpoints yet. Although ingestion stores embeddings, it does not search them or configure a MongoDB vector index.
-- There is no prompt construction, answer generation, ranking, or citation/source response layer.
+- Retrieval requires MongoDB Atlas Search and Vector Search indexes to be provisioned and queryable; index provisioning is not automated by the application.
+- Search results rank resume candidates and can summarize candidate fit; they are not a general-purpose answer-generation or citation system.
 - Deterministic parsing is rule- and vocabulary-based; it is not a general-purpose resume understanding system.
 - PDF validation checks the filename extension and client-declared MIME type; those checks do not establish that the file's bytes are a valid or safe PDF.
 - The upload-only `/resume/upload` endpoint leaves its uploaded file in `uploads/`; the extraction and ingestion flows remove their temporary files.
 - The API does not include authentication or authorization. Deploy it only in an appropriately protected environment.
 - Duplicate detection is based on filename plus cleaned text, so identical content with different filenames is not considered a duplicate.
-
-Retrieval work can be added as a separate module that reuses the MongoDB connection and stored resume data; it should not be treated as part of the current implementation.

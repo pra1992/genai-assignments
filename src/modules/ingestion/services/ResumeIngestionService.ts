@@ -8,6 +8,9 @@ import { EmbeddingService } from "./EmbeddingService";
 import { ResumeIngestionRepository } from "../repositories/ResumeIngestionRepository";
 import { ParsedResume } from "../types/ingestion.types";
 import { AppError } from "../../../middleware/AppError";
+import { requireResumeName } from "../utils/requireResumeName";
+import { resumeNameFromFileName } from "../utils/resumeNameFromFileName";
+import { resumeNameFromEmail } from "../utils/resumeName";
 
 export interface IngestionTimings {
   extractMs: number;
@@ -103,6 +106,12 @@ export class ResumeIngestionService {
         );
       }
 
+      const parsedName =
+        typeof resume.name === "string" && resume.name.trim()
+          ? resume.name
+          : resumeNameFromFileName(file.originalname) ??
+            resumeNameFromEmail(resume.email);
+      resume.name = requireResumeName(parsedName);
       phaseStartedAt = process.hrtime.bigint();
       const embeddingResult =
         await new EmbeddingService().generateEmbedding({

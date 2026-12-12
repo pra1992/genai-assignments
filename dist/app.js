@@ -10,13 +10,15 @@ const errorHandler_1 = require("./middleware/errorHandler");
 const logger_1 = require("./middleware/logger");
 const requestId_1 = require("./middleware/requestId");
 const database_1 = require("./config/database");
+const env_1 = require("./config/env");
 const ingestionRoutes_1 = require("./modules/ingestion/routes/ingestionRoutes");
+const retrievalRoutes_1 = require("./modules/retrieval/routes/retrievalRoutes");
 exports.app = (0, express_1.default)();
 exports.app.disable("x-powered-by");
 exports.app.use(requestId_1.requestId);
 exports.app.use(logger_1.logger);
 exports.app.use((0, cors_1.default)());
-exports.app.use(express_1.default.json());
+exports.app.use(express_1.default.json({ limit: env_1.env.jsonBodyLimit }));
 exports.app.get("/v1/health", (_req, res) => {
     res.status(200).json({
         status: "ok",
@@ -45,6 +47,7 @@ exports.app.get("/v1/health/db", async (_req, res) => {
     });
 });
 exports.app.use("/v1", ingestionRoutes_1.ingestionRoutes);
+exports.app.use("/v1", retrievalRoutes_1.retrievalRoutes);
 exports.app.use((_req, res) => {
     res.status(404).json({
         success: false,

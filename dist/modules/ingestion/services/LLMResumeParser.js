@@ -106,13 +106,13 @@ class LLMResumeParser {
             ? value
             : null;
         return {
-            name: sourceString(parsed.name),
-            email: sourceString(parsed.email),
-            phone: sourceString(parsed.phone),
-            location: sourceString(parsed.location),
-            company: sourceString(parsed.company),
-            role: sourceString(parsed.role),
-            education: sourceString(parsed.education),
+            name: sourceString(parsed.name) ?? deterministic.name ?? null,
+            email: sourceString(parsed.email) ?? deterministic.email,
+            phone: sourceString(parsed.phone) ?? deterministic.phone,
+            location: sourceString(parsed.location) ?? deterministic.location,
+            company: sourceString(parsed.company) ?? deterministic.company,
+            role: sourceString(parsed.role) ?? deterministic.role,
+            education: sourceString(parsed.education) ?? deterministic.education,
             totalExperience: sourceNumber(parsed.totalExperience) ?? deterministic.totalExperience ?? null,
             relevantExperience: sourceNumber(parsed.relevantExperience),
             skills: deterministic.skills,

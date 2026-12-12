@@ -61,6 +61,22 @@ test("Phase 14 ingestion errors", async (t) => {
     await check("/store", json({ fileName: "resume.pdf", rawText: "sample", resume: {}, embedding: [1] }), 422, "INVALID_EMBEDDING", `embedding must contain ${env.embeddingDimension} finite numbers`);
   });
 
+  await t.test("missing names are rejected before embedding or storing", async (t) => {
+    t.mock.method(ResumeParserService.prototype, "extractTextFromPdf", async () => "sample resume");
+    t.mock.method(EmbeddingService.prototype, "generateEmbedding", async () => {
+      assert.fail("Embedding should not run when the name is missing");
+    });
+    await check("/inject", upload(), 422, "RESUME_NAME_REQUIRED", "Resume name is required; review and provide a name");
+    for (const name of [null, "", "   "]) {
+      await check("/store", json({
+        fileName: "resume.pdf",
+        rawText: "sample",
+        resume: { name },
+        embedding: Array(env.embeddingDimension).fill(0)
+      }), 422, "RESUME_NAME_REQUIRED", "Resume name is required; review and provide a name");
+    }
+  });
+
   await t.test("extraction errors map to 422", async (t) => {
     t.mock.method(ResumeParserService.prototype, "extractTextFromPdf", async () => { throw new Error("pdf failure"); });
     await check("/inject", upload(), 422, "RESUME_EXTRACTION_FAILED", "Resume extraction failed");
@@ -82,12 +98,12 @@ test("Phase 14 ingestion errors", async (t) => {
   await t.test("invalid upstream JSON maps to embedding failure", async (t) => {
     t.mock.method(global, "fetch", async () => new Response("invalid JSON", { status: 200 }));
     await check("/embed", json({ rawText: "sample resume" }), 502, "EMBEDDING_FAILED", "openAI embedding failed");
-    t.mock.method(ResumeParserService.prototype, "extractTextFromPdf", async () => "sample resume");
+    t.mock.method(ResumeParserService.prototype, "extractTextFromPdf", async () => "Alex Sample\nsample resume");
     await check("/inject", upload(), 502, "EMBEDDING_FAILED", "openAI embedding failed");
   });
 
   await t.test("database errors map to ingestion failure", async (t) => {
-    t.mock.method(ResumeParserService.prototype, "extractTextFromPdf", async () => "sample resume");
+    t.mock.method(ResumeParserService.prototype, "extractTextFromPdf", async () => "Alex Sample\nsample resume");
     t.mock.method(EmbeddingService.prototype, "generateEmbedding", async () => ({
       model: "test-model", dimension: env.embeddingDimension, embedding: Array(env.embeddingDimension).fill(0)
     }));
@@ -97,7 +113,7 @@ test("Phase 14 ingestion errors", async (t) => {
   });
 
   await t.test("successful ingestion keeps its response shape", async (t) => {
-    t.mock.method(ResumeParserService.prototype, "extractTextFromPdf", async () => "sample resume");
+    t.mock.method(ResumeParserService.prototype, "extractTextFromPdf", async () => "Alex Sample\nsample resume");
     t.mock.method(EmbeddingService.prototype, "generateEmbedding", async () => ({
       model: "test-model", dimension: env.embeddingDimension, embedding: Array(env.embeddingDimension).fill(0)
     }));

@@ -2,6 +2,7 @@ import { ObjectId } from "mongodb";
 import { env } from "../../../config/env";
 import { getDatabase } from "../../../config/database";
 import { AppError } from "../../../middleware/AppError";
+import { requireResumeName } from "../utils/requireResumeName";
 
 export interface ResumeDocumentInput {
   fileName: string;
@@ -28,6 +29,7 @@ export class ResumeIngestionRepository {
     resumeId: string;
     duplicate: boolean;
   }> {
+    const name = requireResumeName(input.resume.name);
     const database = getDatabase();
     if (!database) {
       throw new AppError(
@@ -37,7 +39,7 @@ export class ResumeIngestionRepository {
       );
     }
 
-    const collection = database.collection("resumes");
+    const collection = database.collection(env.mongodbCollectionName);
 
     const existing = await collection.findOne({
       fileName: input.fileName,
@@ -55,7 +57,7 @@ export class ResumeIngestionRepository {
     const document = {
       fileName: input.fileName,
       rawText: input.rawText,
-      name: input.resume.name ?? null,
+      name,
       email: input.resume.email ?? null,
       phone: input.resume.phone ?? null,
       location: input.resume.location ?? null,

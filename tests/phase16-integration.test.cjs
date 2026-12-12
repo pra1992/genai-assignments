@@ -28,7 +28,7 @@ test("ingestion API with synthetic PDF and isolated external services", async (t
   t.mock.method(database, "getDatabaseStatus", async () => ({ connected: true, latencyMs: 1 }));
   t.mock.method(global, "fetch", async (_url, options) => {
     const request = JSON.parse(options.body);
-    assert.match(request.input, /Alex Sample/);
+    assert.match(request.input, /Alex Sample|Karpagasrees|Krithika L|Kvasu|Meenakshi Sundaram G|YAMINI S|Vishnupriya Pinaca|Vijitha J|Vijay/);
     return Response.json({ data: [{ embedding: Array(1536).fill(0.25) }] });
   });
   const server = app.listen(0, "127.0.0.1");
@@ -131,6 +131,70 @@ test("ingestion API with synthetic PDF and isolated external services", async (t
       assert.ok(ObjectId.isValid(item.resumeId));
       assert.ok(docs.some((doc) => doc._id.toString() === item.resumeId));
     }
+  });
+
+  await t.test("batch endpoint uses Naukri filenames when resume names are not parsed", async () => {
+    const form = new FormData();
+    for (const fileName of [
+      "Naukri_KARPAGASREES[3y_0m].pdf",
+      "Naukri_krithikaL[4y_3m].pdf",
+      "Naukri_kvasu[25y_0m].pdf",
+      "Naukri_MeenakshiSundaramG[4y_6m] (1).pdf"
+    ]) {
+      form.append(
+        "files",
+        new Blob([
+          syntheticResumePdf([
+            "Resume",
+            "Software Engineer",
+            "5 years experience"
+          ])
+        ], { type: "application/pdf" }),
+        fileName
+      );
+    }
+
+    const response = await localFetch(`${base}/resume/inject/batch`, {
+      method: "POST",
+      body: form
+    });
+    const result = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.equal(result.success, true);
+    assert.deepEqual(result.counts, { submitted: 4, succeeded: 4, failed: 0 });
+    assert.deepEqual(
+      result.results.map((item) => item.data.name),
+      ["Karpagasrees", "Krithika L", "Kvasu", "Meenakshi Sundaram G"]
+    );
+  });
+
+  await t.test("batch endpoint resolves varied filenames and a generic template from text", async () => {
+    const form = new FormData();
+    const files = [
+      ["YAMINI S Updated Resume (2).pdf", ["Resume", "Software Engineer"], "YAMINI S"],
+      ["White Minimalist Resume (1).pdf", ["Resume", "Name: Alex Sample", "Software Engineer"], "Alex Sample"],
+      ["Vishnupriya Pinaca.pdf", ["Resume", "Software Engineer"], "Vishnupriya Pinaca"],
+      ["Vijitha J _ Resume.pdf", ["Resume", "Software Engineer"], "Vijitha J"],
+      ["Vijay.pdf", ["Resume", "Software Engineer"], "Vijay"],
+      ["White Minimalist Resume (2).pdf", ["Resume", "Software Engineer"], null]
+    ];
+    for (const [fileName, lines] of files) {
+      form.append("files", new Blob([syntheticResumePdf(lines)], { type: "application/pdf" }), fileName);
+    }
+
+    const response = await localFetch(`${base}/resume/inject/batch`, { method: "POST", body: form });
+    const result = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(result.counts, { submitted: 6, succeeded: 5, failed: 1 });
+    for (let index = 0; index < 5; index += 1) {
+      const item = result.results[index];
+      assert.equal(item.success, true);
+      assert.equal(item.data.name, files[index][2]);
+      assert.equal(docs.find((doc) => doc._id.toString() === item.resumeId).name, files[index][2]);
+    }
+    assert.equal(result.results[5].errorCode, "RESUME_NAME_REQUIRED");
   });
 
   await t.test("batch endpoint validates required files and the 10-file limit", async () => {

@@ -17,6 +17,7 @@ export function logger(req: Request, res: Response, next: NextFunction): void {
           : {}),
         statusCode: res.statusCode,
         durationMs,
+        ...(res.locals.componentTimings ? { componentTimings: res.locals.componentTimings } : {}),
         ...(res.locals.ingestionTimings || {})
       })
     );

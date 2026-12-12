@@ -13,6 +13,9 @@ const LLMResumeParser_1 = require("./LLMResumeParser");
 const EmbeddingService_1 = require("./EmbeddingService");
 const ResumeIngestionRepository_1 = require("../repositories/ResumeIngestionRepository");
 const AppError_1 = require("../../../middleware/AppError");
+const requireResumeName_1 = require("../utils/requireResumeName");
+const resumeNameFromFileName_1 = require("../utils/resumeNameFromFileName");
+const resumeName_1 = require("../utils/resumeName");
 class ResumeIngestionService {
     async injectResume(file, progress = {}) {
         const startedAt = process.hrtime.bigint();
@@ -66,6 +69,11 @@ class ResumeIngestionService {
             if (!resume || !Array.isArray(resume.skills)) {
                 throw new AppError_1.AppError(422, "RESUME_PARSE_FAILED", "Resume parsing failed");
             }
+            const parsedName = typeof resume.name === "string" && resume.name.trim()
+                ? resume.name
+                : (0, resumeNameFromFileName_1.resumeNameFromFileName)(file.originalname) ??
+                    (0, resumeName_1.resumeNameFromEmail)(resume.email);
+            resume.name = (0, requireResumeName_1.requireResumeName)(parsedName);
             phaseStartedAt = process.hrtime.bigint();
             const embeddingResult = await new EmbeddingService_1.EmbeddingService().generateEmbedding({
                 name: resume.name,

@@ -1,0 +1,14 @@
+{
+  "mappings": {
+    "dynamic": false,
+    "fields": {
+      "rawText": { "type": "string" },
+      "skills": { "type": "string" },
+      "jobTitles": { "type": "string" },
+      "experienceSummary": { "type": "string" },
+      "role": { "type": "string" },
+      "company": { "type": "string" },
+      "totalExperience": { "type": "number" }
+    }
+  }
+}

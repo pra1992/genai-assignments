@@ -1398,6 +1398,11 @@ MongoDB ingestion architecture.
   validation.
 - Process files sequentially and clean up each temporary upload through the
   existing ingestion service.
+- If text parsing cannot identify a name, a plausible candidate name in the
+  filename may be used, including `Naukri_<name>[experience]` filenames and
+  names followed by `Resume`, `CV`, or a copy number. Template-style filenames
+  are not candidate names; if no plausible name is found, the file fails
+  validation for review. Filename-derived names should be verified by a user.
 
 ## Phase 16 — Batch PDF resume ingestion
 

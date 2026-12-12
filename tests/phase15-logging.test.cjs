@@ -14,7 +14,7 @@ test("Phase 15 request tracing", async (t) => {
   const logs = [];
   t.mock.method(console, "log", (...args) => logs.push(args.join(" ")));
   t.mock.method(console, "error", (...args) => logs.push(args.join(" ")));
-  t.mock.method(ResumeParserService.prototype, "extractTextFromPdf", async () => "SENSITIVE_TEST_RESUME");
+  t.mock.method(ResumeParserService.prototype, "extractTextFromPdf", async () => "Alex Sample\nSENSITIVE_TEST_RESUME");
   t.mock.method(EmbeddingService.prototype, "generateEmbedding", async () => ({
     model: "test-model", dimension: 3, embedding: [0.123456, 0.234567, 0.345678]
   }));
