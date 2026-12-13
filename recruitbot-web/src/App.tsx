@@ -13,7 +13,7 @@ export default function App() {
             <Route path="/" element={<ChatPage />} />
             <Route path="/ingestion" element={<IngestionPage />} />
           </Routes>
-          <Toaster />
+          <Toaster position="bottom-right" toastOptions={{ style: { background: "#1e1e28", color: "#f1f1f5" } }} />
         </BrowserRouter>
       </TooltipProvider>
     </div>
