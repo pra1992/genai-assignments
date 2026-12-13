@@ -1,17 +1,16 @@
 import { AppShell } from "../components/layout/AppShell";
 import { useState } from "react";
-import { useChatStore } from "../lib/stores/chat.store";
-import { useSearchStore } from "../lib/stores/search.store";
+import { useSearch } from "../hooks/use-search";
 import { ChatTopbar } from "../components/features/chat/ChatTopbar";
 import { ChatMessages } from "../components/features/chat/ChatMessages";
 import { ChatInputBar } from "../components/features/chat/ChatInputBar";
 
 export function ChatPage() {
-  const addUserMessage = useChatStore((state) => state.addUserMessage);
+  const { submitQuery } = useSearch();
   const [query, setQuery] = useState("");
   const submit = (query: string) => {
-    if (!query.trim() || useSearchStore.getState().isSearching) return;
-    addUserMessage(query.trim());
+    if (!query.trim()) return;
+    void submitQuery(query);
     setQuery("");
   };
   return (

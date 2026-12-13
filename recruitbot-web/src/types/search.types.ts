@@ -1,13 +1,14 @@
 export type SearchMode = "vector" | "bm25" | "hybrid";
 
 export interface SearchResult {
-  rank: number;
   resumeId: string;
-  name: string;
-  role: string;
-  company: string;
-  totalExperience: number;
-  skills: string[];
-  sources: ("bm25" | "vector")[];
-  summary: string;
+  name: string | null;
+  role: string | null;
+  score: number;
+  matchedSkills?: string[];
+}
+
+export interface SearchGroup {
+  mode: "bm25" | "vector";
+  results: SearchResult[];
 }

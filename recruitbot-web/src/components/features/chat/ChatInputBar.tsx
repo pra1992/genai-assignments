@@ -43,7 +43,6 @@ export function ChatInputBar({ query, setQuery, onSubmit }: {
         <button type="submit" disabled={!query.trim() || isSearching} aria-label="Send"><Send size={18} /></button>
       </div>
       <small>Press Enter to search · Shift+Enter for new line</small>
-      <small>Search integration will be connected in the next phase.</small>
     </form>
   );
 }

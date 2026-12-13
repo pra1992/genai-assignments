@@ -559,6 +559,17 @@ body {
   .search-mode strong, .search-mode small { display: block; }
   .search-mode small { color: #8b8ba0; }
   .weight-panel { overflow: hidden; display: grid; gap: 14px; }
+  .weight-unavailable { color: #b6b6c7; font-size: 12px; }
+  .weight-presets button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .results-list { display: grid; gap: 12px; min-width: min(420px, 100%); }
+  .results-list section { display: grid; gap: 8px; }
+  .results-list h3 { font-weight: 700; }
+  .candidate-result { display: flex; align-items: center; gap: 10px; text-align: left; padding: 12px; border: 1px solid #494958; border-radius: 10px; cursor: pointer; }
+  .candidate-result:hover { border-color: #818cf8; }
+  .candidate-rank { color: #c7d2fe; font-weight: 700; }
+  .candidate-details { flex: 1; min-width: 0; }
+  .candidate-details strong, .candidate-details small { display: block; overflow-wrap: anywhere; }
+  .candidate-details small { color: #b6b6c7; }
   .weight-row { display: grid; gap: 8px; }
   .weight-row > div { display: flex; justify-content: space-between; font-size: 13px; }
   .weight-presets { display: flex; gap: 6px; }
