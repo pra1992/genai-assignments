@@ -493,14 +493,18 @@ body {
 
   .retrieval-sidebar {
     flex: 0 0 260px;
-    padding: 28px 20px;
+    width: 260px;
+    padding: 24px 20px;
     background: #18181f;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
   }
 
   .retrieval-sidebar nav {
     display: grid;
-    gap: 16px;
-    margin-top: 32px;
+    gap: 8px;
   }
 
   .retrieval-sidebar a {
@@ -513,9 +517,32 @@ body {
     padding: 32px;
   }
 
+  .sidebar-brand { display: flex; align-items: center; gap: 10px; }
+  .brand-status { display: flex; align-items: center; gap: 6px; color: #8b8ba0; font-size: 12px; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; animation: stage-pulse 2s ease-in-out infinite; }
+  .sidebar-label { margin: 0; color: #8b8ba0; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+  .search-modes { display: grid; gap: 8px; }
+  .search-mode { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid transparent; border-radius: 8px; text-align: left; color: #f1f1f5; cursor: pointer; }
+  .search-mode.is-active { background: rgba(99, 102, 241, 0.16); border-color: #6366f1; }
+  .search-mode > span { flex: 1; }
+  .search-mode strong, .search-mode small { display: block; }
+  .search-mode small { color: #8b8ba0; }
+  .weight-panel { overflow: hidden; display: grid; gap: 14px; }
+  .weight-row { display: grid; gap: 8px; }
+  .weight-row > div { display: flex; justify-content: space-between; font-size: 13px; }
+  .weight-presets { display: flex; gap: 6px; }
+  .weight-presets button { border: 1px solid #494958; border-radius: 999px; padding: 4px 8px; cursor: pointer; }
+  .results-limit { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .clear-chat { display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; padding: 10px; border: 1px solid #494958; border-radius: 8px; cursor: pointer; }
+  .sidebar-footer { color: #8b8ba0; font-size: 12px; margin-top: auto; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .status-dot { animation: none; }
+  }
+
   @media (max-width: 600px) {
     .retrieval-shell { flex-direction: column; }
-    .retrieval-sidebar { flex-basis: auto; }
+    .retrieval-sidebar { flex-basis: auto; width: 100%; }
   }
   body {
     @apply bg-background text-foreground;
