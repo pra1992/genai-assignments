@@ -500,6 +500,7 @@ body {
     flex-direction: column;
     gap: 16px;
     overflow-y: auto;
+    height: 100vh;
   }
 
   .retrieval-sidebar nav {
@@ -514,9 +515,39 @@ body {
   .retrieval-main {
     flex: 1;
     min-width: 0;
-    padding: 32px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
   }
 
+  .chat-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 24px; border-bottom: 1px solid #30303b; }
+  .topbar-brand { display: flex; align-items: center; gap: 10px; }
+  .topbar-avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #ec4899); font-weight: 700; }
+  .chat-topbar small { display: block; color: #8b8ba0; }
+  .chat-mode { padding: 4px 10px; border-radius: 999px; font-size: 12px; }
+  .chat-mode-vector { color: #818cf8; background: #818cf833; }
+  .chat-mode-bm25 { color: #f472b6; background: #f472b633; }
+  .chat-mode-hybrid { color: #34d399; background: #34d39933; }
+  .chat-messages { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 24px; }
+  .chat-bubble { max-width: min(80%, 640px); padding: 16px; border-radius: 16px; overflow-wrap: anywhere; }
+  .bot-bubble { background: #1e1e28; }
+  .bot-bubble h2 { font-weight: 700; }
+  .bot-bubble ul { list-style: disc; margin: 8px 0 0 20px; }
+  .user-bubble { align-self: flex-end; background: linear-gradient(135deg, #6366f1, #a23c94); white-space: pre-wrap; }
+  .user-bubble time { display: block; font-size: 11px; text-align: right; opacity: 0.8; margin-top: 6px; }
+  .suggestion-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .suggestion-chips button { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border: 1px solid #494958; border-radius: 999px; cursor: pointer; }
+  .chat-input-bar { padding: 16px 24px; border-top: 1px solid #30303b; }
+  .chat-input-row { display: flex; align-items: flex-end; gap: 12px; }
+  .chat-input-row textarea { flex: 1; min-width: 0; max-height: 144px; resize: none; padding: 12px; border: 1px solid #494958; border-radius: 10px; background: #1e1e28; line-height: 24px; }
+  .chat-input-row button { padding: 12px; border-radius: 10px; background: #6366f1; cursor: pointer; }
+  .chat-input-row button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .chat-input-bar small { display: block; margin-top: 6px; color: #8b8ba0; }
+  .loading-dots { display: inline-flex; gap: 5px; }
+  .loading-dots span { width: 7px; height: 7px; border-radius: 50%; background: #818cf8; animation: dot-bounce 0.6s infinite alternate; }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dot-bounce { to { transform: translateY(-6px); } }
   .sidebar-brand { display: flex; align-items: center; gap: 10px; }
   .brand-status { display: flex; align-items: center; gap: 6px; color: #8b8ba0; font-size: 12px; }
   .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; animation: stage-pulse 2s ease-in-out infinite; }
@@ -537,12 +568,13 @@ body {
   .sidebar-footer { color: #8b8ba0; font-size: 12px; margin-top: auto; }
 
   @media (prefers-reduced-motion: reduce) {
-    .status-dot { animation: none; }
+    .status-dot, .loading-dots span { animation: none; }
   }
 
   @media (max-width: 600px) {
     .retrieval-shell { flex-direction: column; }
-    .retrieval-sidebar { flex-basis: auto; width: 100%; }
+    .retrieval-sidebar { flex-basis: auto; width: 100%; height: auto; }
+    .retrieval-main { height: 80vh; }
   }
   body {
     @apply bg-background text-foreground;
