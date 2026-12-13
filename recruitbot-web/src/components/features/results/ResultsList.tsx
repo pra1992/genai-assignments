@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../../ui/dialog";
-import type { SearchGroup, SearchMode, SearchResult } from "../../../types/search.types";
+import { CandidateModal } from "../candidate/CandidateModal";
+import type { SearchGroup, SearchMode } from "../../../types/search.types";
 
 const labels = { vector: "Vector Search", bm25: "BM25 Keyword", hybrid: "Hybrid" } as const;
 
 export function ResultsList({ groups, mode, duration }: { groups: SearchGroup[]; mode: SearchMode; duration: number }) {
-  const [selected, setSelected] = useState<SearchResult | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const total = groups.reduce((count, group) => count + group.results.length, 0);
 
   return (
@@ -21,7 +21,7 @@ export function ResultsList({ groups, mode, duration }: { groups: SearchGroup[];
               key={result.resumeId}
               type="button"
               className="candidate-result"
-              onClick={() => setSelected(result)}
+              onClick={() => setSelectedId(result.resumeId)}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.06 }}
@@ -33,16 +33,7 @@ export function ResultsList({ groups, mode, duration }: { groups: SearchGroup[];
           ))}
         </section>
       ))}
-      <Dialog open={selected !== null} onOpenChange={(open) => { if (!open) setSelected(null); }}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{selected?.name || "Name unavailable"}</DialogTitle>
-            <DialogDescription>Search result details. Full candidate profiles are not available from the current backend.</DialogDescription>
-          </DialogHeader>
-          {selected?.role && <p>{selected.role}</p>}
-          {!!selected?.matchedSkills?.length && <p>Matched skills: {selected.matchedSkills.join(", ")}</p>}
-        </DialogContent>
-      </Dialog>
+      {selectedId && <CandidateModal key={selectedId} id={selectedId} onClose={() => setSelectedId(null)} />}
     </div>
   );
 }

@@ -28,6 +28,21 @@ The retrieval pipeline must:
 
 This document preserves the original RAG retrieval architecture while reorganizing it into explicit implementation phases and verification gates.
 
+## Candidate profile endpoint for the frontend
+
+`GET /v1/candidate/:id` retrieves a stored candidate by its 24-character MongoDB
+ObjectId. It returns `resumeId`, name, role, company, contact fields, education,
+experience values, skills, job titles, and experience summary. Missing scalar
+fields are `null`; missing lists are empty. Raw resume text and embeddings are
+not returned. Responses use `Cache-Control: no-store`. Invalid IDs return
+`400 INVALID_RESUME_ID`, missing candidates return `404 CANDIDATE_NOT_FOUND`,
+and database failures use the existing error middleware.
+
+The current ingestion schema does not store structured projects,
+certifications, or employment timelines; the endpoint does not invent them.
+Like the existing backend routes, this endpoint has no authentication and must
+only be exposed within a trusted environment.
+
 ---
 
 # 2. Prerequisite Contract from Ingestion

@@ -3,6 +3,7 @@ import { retrievalController } from "../controllers/retrievalController";
 
 export const retrievalRoutes = Router();
 
+retrievalRoutes.get("/candidate/:id", retrievalController.candidateProfile);
 retrievalRoutes.get("/search/readiness", retrievalController.readiness);
 retrievalRoutes.post("/embeddings", retrievalController.embedQuery);
 retrievalRoutes.post("/search/bm25", retrievalController.bm25);

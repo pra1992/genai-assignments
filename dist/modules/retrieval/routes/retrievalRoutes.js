@@ -4,6 +4,7 @@ exports.retrievalRoutes = void 0;
 const express_1 = require("express");
 const retrievalController_1 = require("../controllers/retrievalController");
 exports.retrievalRoutes = (0, express_1.Router)();
+exports.retrievalRoutes.get("/candidate/:id", retrievalController_1.retrievalController.candidateProfile);
 exports.retrievalRoutes.get("/search/readiness", retrievalController_1.retrievalController.readiness);
 exports.retrievalRoutes.post("/embeddings", retrievalController_1.retrievalController.embedQuery);
 exports.retrievalRoutes.post("/search/bm25", retrievalController_1.retrievalController.bm25);

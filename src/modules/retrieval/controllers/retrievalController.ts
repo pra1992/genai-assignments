@@ -5,6 +5,7 @@ import { EmbeddingService } from "../../ingestion/services/EmbeddingService";
 import { RetrievalValidationService } from "../services/RetrievalValidationService";
 import { LLMService } from "../services/LLMService";
 import { SearchService } from "../services/SearchService";
+import { ResumeRepository } from "../repositories/ResumeRepository";
 import { EndToEndOptions, SearchCandidate, SearchFilters } from "../types/retrieval.types";
 
 const llmService = new LLMService();
@@ -13,6 +14,37 @@ const embeddingService = new EmbeddingService();
 const searchService = new SearchService(undefined, embeddingService);
 
 export const retrievalController = {
+  async candidateProfile(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const id = req.params.id;
+      if (typeof id !== "string") {
+        throw new AppError(400, "INVALID_RESUME_ID", "Resume ID must be a valid ObjectId");
+      }
+      const resume = await new ResumeRepository().findById(id);
+      if (!resume) {
+        throw new AppError(404, "CANDIDATE_NOT_FOUND", "Candidate not found");
+      }
+      res.set("Cache-Control", "no-store");
+      res.status(200).json({
+        resumeId: resume._id.toString(),
+        name: resume.name ?? null,
+        role: resume.role ?? null,
+        company: resume.company ?? null,
+        email: resume.email ?? null,
+        phone: resume.phone ?? null,
+        location: resume.location ?? null,
+        education: resume.education ?? null,
+        totalExperience: resume.totalExperience ?? null,
+        relevantExperience: resume.relevantExperience ?? null,
+        skills: resume.skills ?? [],
+        jobTitles: resume.jobTitles ?? [],
+        experienceSummary: resume.experienceSummary ?? null
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async readiness(_req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const result = await retrievalValidationService.checkReadiness();

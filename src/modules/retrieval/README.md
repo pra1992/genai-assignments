@@ -15,6 +15,15 @@ New resume ingestion rejects missing or blank names with `RESUME_NAME_REQUIRED`.
 If automatic extraction fails, review the resume and supply its name using
 the existing resume store workflow.
 
+## Candidate profile
+
+`GET /v1/candidate/:id` returns stored profile and contact fields without raw
+resume text or embeddings. Invalid IDs return `INVALID_RESUME_ID` (400);
+missing candidates return `CANDIDATE_NOT_FOUND` (404). The response is marked
+`Cache-Control: no-store`. This backend has no authentication: restrict access
+to a trusted environment. Structured projects, certifications, and employment
+timelines are not stored by the current ingestion pipeline.
+
 ## BM25 index
 
 Create an Atlas Search index on the existing `resumes` collection using

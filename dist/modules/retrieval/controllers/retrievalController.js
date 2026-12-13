@@ -7,11 +7,43 @@ const EmbeddingService_1 = require("../../ingestion/services/EmbeddingService");
 const RetrievalValidationService_1 = require("../services/RetrievalValidationService");
 const LLMService_1 = require("../services/LLMService");
 const SearchService_1 = require("../services/SearchService");
+const ResumeRepository_1 = require("../repositories/ResumeRepository");
 const llmService = new LLMService_1.LLMService();
 const retrievalValidationService = new RetrievalValidationService_1.RetrievalValidationService();
 const embeddingService = new EmbeddingService_1.EmbeddingService();
 const searchService = new SearchService_1.SearchService(undefined, embeddingService);
 exports.retrievalController = {
+    async candidateProfile(req, res, next) {
+        try {
+            const id = req.params.id;
+            if (typeof id !== "string") {
+                throw new AppError_1.AppError(400, "INVALID_RESUME_ID", "Resume ID must be a valid ObjectId");
+            }
+            const resume = await new ResumeRepository_1.ResumeRepository().findById(id);
+            if (!resume) {
+                throw new AppError_1.AppError(404, "CANDIDATE_NOT_FOUND", "Candidate not found");
+            }
+            res.set("Cache-Control", "no-store");
+            res.status(200).json({
+                resumeId: resume._id.toString(),
+                name: resume.name ?? null,
+                role: resume.role ?? null,
+                company: resume.company ?? null,
+                email: resume.email ?? null,
+                phone: resume.phone ?? null,
+                location: resume.location ?? null,
+                education: resume.education ?? null,
+                totalExperience: resume.totalExperience ?? null,
+                relevantExperience: resume.relevantExperience ?? null,
+                skills: resume.skills ?? [],
+                jobTitles: resume.jobTitles ?? [],
+                experienceSummary: resume.experienceSummary ?? null
+            });
+        }
+        catch (error) {
+            next(error);
+        }
+    },
     async readiness(_req, res, next) {
         try {
             const result = await retrievalValidationService.checkReadiness();

@@ -80,7 +80,7 @@ body {
   position: absolute;
   top: 20px;
   left: 20px;
-  z-index: 1;
+  z-index: 2;
   color: #c7d2fe;
 }
 
@@ -570,6 +570,14 @@ body {
   .candidate-details { flex: 1; min-width: 0; }
   .candidate-details strong, .candidate-details small { display: block; overflow-wrap: anywhere; }
   .candidate-details small { color: #b6b6c7; }
+  .candidate-modal { width: min(640px, calc(100% - 2rem)); max-width: 640px; max-height: 88vh; overflow-y: auto; }
+  .candidate-profile { display: grid; gap: 18px; }
+  .candidate-profile section { display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+  .candidate-profile h3 { font-weight: 700; }
+  .candidate-summary { white-space: pre-wrap; }
+  .candidate-skills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .candidate-skills span { padding: 4px 8px; border-radius: 999px; background: #6366f126; color: #a5b4fc; }
+  .candidate-retry { margin-top: 8px; color: #818cf8; text-decoration: underline; cursor: pointer; }
   .weight-row { display: grid; gap: 8px; }
   .weight-row > div { display: flex; justify-content: space-between; font-size: 13px; }
   .weight-presets { display: flex; gap: 6px; }

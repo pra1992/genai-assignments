@@ -14,6 +14,9 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   (error: unknown) => {
+    if (axios.isCancel(error)) {
+      return Promise.reject(error);
+    }
     let message = "An unexpected error occurred.";
     if (axios.isAxiosError(error)) {
       if (error.response) {
