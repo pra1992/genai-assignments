@@ -8,7 +8,11 @@ type ProfileState =
   | { status: "error" }
   | { status: "success"; profile: CandidateProfile };
 
-export function CandidateModal({ id, onClose }: { id: string | null; onClose: () => void }) {
+export function CandidateModal({ id, onClose, returnFocus }: {
+  id: string | null;
+  onClose: () => void;
+  returnFocus?: HTMLElement | null;
+}) {
   const [state, setState] = useState<ProfileState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
 
@@ -30,16 +34,21 @@ export function CandidateModal({ id, onClose }: { id: string | null; onClose: ()
   const profile = state.status === "success" ? state.profile : null;
   return (
     <Dialog open={id !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className="candidate-modal">
+      <DialogContent className="candidate-modal" onCloseAutoFocus={(event) => {
+        if (returnFocus?.isConnected) {
+          event.preventDefault();
+          returnFocus.focus();
+        }
+      }}>
         <DialogHeader>
           <DialogTitle>{profile?.name || "Candidate profile"}</DialogTitle>
           <DialogDescription>
             {profile ? [profile.role, profile.company].filter(Boolean).join(" · ") || "Stored candidate details" : state.status === "error" ? "Candidate details unavailable" : "Loading candidate details"}
           </DialogDescription>
         </DialogHeader>
-        {state.status === "loading" && <p role="status">Loading candidate profile...</p>}
+        {state.status === "loading" && <p className="feedback-loading" role="status">Loading candidate profile...</p>}
         {state.status === "error" && (
-          <div role="alert">
+          <div className="feedback-error" role="alert">
             <p>Failed to load candidate profile.</p>
             <button type="button" className="candidate-retry" onClick={() => setAttempt((value) => value + 1)}>Retry</button>
           </div>
@@ -55,7 +64,11 @@ export function CandidateModal({ id, onClose }: { id: string | null; onClose: ()
               </section>
             )}
             {profile.skills.length > 0 && (
-              <section><h3>Skills</h3><div className="candidate-skills">{profile.skills.map((skill, index) => <span key={`${skill}-${index}`}>{skill}</span>)}</div></section>
+              <section>
+                <h3>Listed skills</h3>
+                <div className="candidate-skills">{profile.skills.map((skill, index) => <span key={`${skill}-${index}`}>{skill}</span>)}</div>
+                <small className="candidate-skill-warning">Listed skills indicate mentions in the resume. They do not verify proficiency or experience level.</small>
+              </section>
             )}
             {(profile.totalExperience !== null || profile.relevantExperience !== null || profile.experienceSummary || profile.jobTitles.length > 0) && (
               <section>

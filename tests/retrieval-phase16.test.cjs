@@ -4,6 +4,7 @@ const { ObjectId } = require("mongodb");
 const database = require("../dist/config/database");
 const { env } = require("../dist/config/env");
 const { app } = require("../dist/app");
+const { ResumeRepository } = require("../dist/modules/retrieval/repositories/ResumeRepository");
 
 const localFetch = global.fetch;
 
@@ -71,4 +72,35 @@ test("search logs request id, component timings and fallbacks without secrets", 
   const text = logs.join("\n");
   assert.ok(!text.includes("super-secret-key"));
   assert.ok(!text.includes("SECRET RESUME BODY"));
+});
+
+test("candidate profile logs redact identifiers on success and errors", async (t) => {
+  const logs = [];
+  t.mock.method(console, "log", (line) => logs.push(String(line)));
+  t.mock.method(console, "error", (line) => logs.push(String(line)));
+  t.mock.method(ResumeRepository.prototype, "findById", async (id) => {
+    if (id === "f".repeat(24)) throw new Error("synthetic failure");
+    if (id === "e".repeat(24)) return null;
+    return { _id: { toString: () => id }, skills: [] };
+  });
+  const server = app.listen(0, "127.0.0.1");
+  await new Promise((resolve) => server.once("listening", resolve));
+  t.after(() => new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve())));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const ids = ["a".repeat(24), "e".repeat(24), "f".repeat(24)];
+  for (const [index, id] of ids.entries()) {
+    const response = await localFetch(`${base}/v1/candidate/${id}?private=secret`, {
+      headers: { "x-request-id": `profile-${index}` }
+    });
+    assert.equal(response.status, [200, 404, 500][index]);
+  }
+  const unknown = await localFetch(`${base}/v1/candidate/${ids[0]}/extra`);
+  assert.equal(unknown.status, 404);
+  const entries = logs.map((line) => JSON.parse(line));
+  for (const entry of entries) {
+    assert.equal(entry.endpoint, "/v1/candidate/:id");
+    if (entry.path) assert.equal(entry.path, "/v1/candidate/:id");
+  }
+  assert.ok(entries.some((entry) => entry.requestId === "profile-2" && entry.errorCode === "INTERNAL_SERVER_ERROR"));
+  for (const value of [...ids, "private=secret"]) assert.ok(!logs.join("\n").includes(value));
 });

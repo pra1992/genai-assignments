@@ -1,10 +1,11 @@
-import { Braces, Check, Combine, Search } from "lucide-react";
+import { Braces, Check, Combine, ListFilter, Search } from "lucide-react";
 import type { SearchMode } from "../../../types/search.types";
 
 const modes = [
   { value: "vector", name: "Vector Search", description: "Search by meaning", Icon: Search },
   { value: "bm25", name: "BM25 Keyword", description: "Match keywords", Icon: Braces },
-  { value: "hybrid", name: "Hybrid", description: "Combine both modes", Icon: Combine }
+  { value: "hybrid", name: "Hybrid", description: "Separate keyword and vector lists", Icon: Combine },
+  { value: "pipeline", name: "Candidate pipeline", description: "Complete candidate search", Icon: ListFilter }
 ] as const;
 
 interface SearchModeNavProps {

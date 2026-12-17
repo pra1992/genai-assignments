@@ -1,11 +1,16 @@
 import { NextFunction, Request, Response } from "express";
 
+export function requestLogPath(url: string): string {
+  const path = url.split("?")[0];
+  return /^\/v1\/candidate(?:\/|%2f|$)/i.test(path) ? "/v1/candidate/:id" : path;
+}
+
 export function logger(req: Request, res: Response, next: NextFunction): void {
   const startedAt = Date.now();
 
   res.on("finish", () => {
     const durationMs = Date.now() - startedAt;
-    const endpoint = req.originalUrl.split("?")[0];
+    const endpoint = requestLogPath(req.originalUrl);
     console.log(
       JSON.stringify({
         requestId: res.locals.requestId,

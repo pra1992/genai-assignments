@@ -1,11 +1,16 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.requestLogPath = requestLogPath;
 exports.logger = logger;
+function requestLogPath(url) {
+    const path = url.split("?")[0];
+    return /^\/v1\/candidate(?:\/|%2f|$)/i.test(path) ? "/v1/candidate/:id" : path;
+}
 function logger(req, res, next) {
     const startedAt = Date.now();
     res.on("finish", () => {
         const durationMs = Date.now() - startedAt;
-        const endpoint = req.originalUrl.split("?")[0];
+        const endpoint = requestLogPath(req.originalUrl);
         console.log(JSON.stringify({
             requestId: res.locals.requestId,
             method: req.method,

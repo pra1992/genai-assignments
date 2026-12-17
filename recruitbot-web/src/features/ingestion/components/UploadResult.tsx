@@ -12,7 +12,7 @@ const RESULT_ITEMS = [
 
 export function UploadResult({ fileName, onUploadAnother }: UploadResultProps) {
   return (
-    <section className="upload-result" aria-labelledby="ingestion-result-heading">
+    <section className="upload-result feedback-success" role="status" aria-labelledby="ingestion-result-heading">
       <h2 id="ingestion-result-heading">Resume ingestion completed</h2>
       {fileName && <p className="result-file">{fileName}</p>}
       <ul className="result-list">

@@ -1,3 +1,3 @@
 export function LoadingDots() {
-  return <span className="loading-dots" role="status" aria-label="Searching"><span /><span /><span /></span>;
+  return <span className="loading-dots feedback-loading" role="status" aria-label="Searching"><span /><span /><span /></span>;
 }

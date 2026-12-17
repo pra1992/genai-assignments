@@ -4,14 +4,7 @@ import type {
   ResumeIngestionSuccess
 } from "../types/ingestion.types";
 
-import {
-  loadIngestedFingerprints,
-  saveIngestedFingerprints
-} from "../services/fileFingerprint";
-
 interface IngestionState {
-  ingestedFingerprints: string[];
-  markIngested: (fingerprint: string) => void;
   selectedFile: File | null;
   isUploading: boolean;
   uploadProgress: number;
@@ -25,13 +18,7 @@ interface IngestionState {
   resetIngestion: () => void;
 }
 
-export const useIngestionStore = create<IngestionState>((set, get) => ({
-  ingestedFingerprints: loadIngestedFingerprints(),
-  markIngested: (fingerprint) => {
-    const next = Array.from(new Set([...get().ingestedFingerprints, fingerprint]));
-    saveIngestedFingerprints(next);
-    set({ ingestedFingerprints: next });
-  },
+export const useIngestionStore = create<IngestionState>((set) => ({
   selectedFile: null,
   isUploading: false,
   uploadProgress: 0,

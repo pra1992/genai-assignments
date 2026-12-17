@@ -10,6 +10,7 @@ import { resolveCandidate } from "../utils/candidateMapper";
 import { mergeCandidates, toSnippet } from "../utils/deduplicate";
 import { correctQuery, queryTokens as tokenize, tokensMatch } from "../utils/queryCorrection";
 import { LLMService } from "./LLMService";
+import { findSkillMentions, requestedSkillMentions } from "../utils/skillMentions";
 
 const MAX_SCORE_LOOKUP = 1000;
 const RRF_K = 60;
@@ -195,6 +196,14 @@ export class SearchService {
     const pool = await this.candidatePool(text, filters, bm25TopK, vectorTopK, true);
     if (pool.bm25Failed) warnings.push("BM25_SEARCH_FAILED");
     if (pool.vectorFailed) warnings.push("VECTOR_SEARCH_FAILED");
+    const requestedSkills = requestedSkillMentions(text);
+    const resumeTexts = requestedSkills.length
+      ? await this.repository.findResumeTexts(pool.candidates.map((candidate) => candidate.resumeId))
+      : new Map<string, string>();
+    const mentions = new Map(pool.candidates.map((candidate) => [
+      candidate.resumeId,
+      findSkillMentions(resumeTexts.get(candidate.resumeId) ?? "", requestedSkills)
+    ]));
 
     // Reciprocal-rank fusion over the two independent score orderings picks the re-rank pool.
     const fused = new Map<string, number>();
@@ -206,7 +215,8 @@ export class SearchService {
         });
     }
     const selected = [...pool.candidates]
-      .sort((a, b) => (fused.get(b.resumeId) ?? 0) - (fused.get(a.resumeId) ?? 0))
+      .sort((a, b) => (mentions.get(b.resumeId)?.length ?? 0) - (mentions.get(a.resumeId)?.length ?? 0) ||
+        (fused.get(b.resumeId) ?? 0) - (fused.get(a.resumeId) ?? 0))
       .slice(0, rerankTopN);
 
     const rerankStart = performance.now();
@@ -226,6 +236,7 @@ export class SearchService {
     }
     const rerankMs = Math.round(performance.now() - rerankStart);
 
+    ranked.sort((a, b) => (mentions.get(b.resumeId)?.length ?? 0) - (mentions.get(a.resumeId)?.length ?? 0));
     const finalRanked = ranked.slice(0, finalTopK);
     const byId = new Map(selected.map((candidate) => [candidate.resumeId, candidate]));
     const profiles = await this.repository.findProfiles(finalRanked.map((item) => item.resumeId));
@@ -252,7 +263,14 @@ export class SearchService {
         totalExperience: experience ?? 0,
         skills,
         sources: candidate.sources,
-        summary: ""
+        summary: "",
+        ...(requestedSkills.length ? {
+          skillMentions: {
+            requested: requestedSkills,
+            found: mentions.get(candidate.resumeId) ?? [],
+            textAvailable: resumeTexts.has(candidate.resumeId)
+          }
+        } : {})
       };
     });
 
@@ -265,7 +283,12 @@ export class SearchService {
         try {
           result.summary = await this.llmService.summarizeCandidateFit(
             text,
-            { ...candidate, name: result.name, role: result.role, skills: result.skills },
+            {
+              ...candidate, name: result.name, role: result.role, skills: result.skills,
+              ...(result.skillMentions?.textAvailable
+                ? { resumeSkillMentions: result.skillMentions.found }
+                : {})
+            },
             { style: options.summaryStyle ?? "short" }
           );
         } catch {

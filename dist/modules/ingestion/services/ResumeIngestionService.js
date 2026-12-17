@@ -113,6 +113,7 @@ class ResumeIngestionService {
             Object.assign(progress, timings);
             return {
                 resumeId: repositoryResult.resumeId,
+                duplicate: repositoryResult.duplicate,
                 data: {
                     name: resume.name ?? null,
                     role: resume.role ?? null,

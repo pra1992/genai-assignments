@@ -1,7 +1,6 @@
 interface UploadProgressProps {
   selectedFile: File | null;
   status: "idle" | "ready" | "uploading" | "success" | "error" | "invalid";
-  successMessage?: string;
   errorMessage?: string;
   errorTitle?: string;
   failedStageIndex?: number;
@@ -43,23 +42,34 @@ const STAGE_ICON: Record<StageState, string> = {
   error: "✕"
 };
 
+const STAGE_LABEL: Record<StageState, string> = {
+  pending: "Not confirmed",
+  active: "In progress",
+  done: "Complete",
+  error: "Failed"
+};
+
 export function UploadProgress({
   selectedFile,
   status,
-  successMessage,
   errorMessage,
   errorTitle,
   failedStageIndex
 }: UploadProgressProps) {
   return (
-    <section className="progress-area" aria-live="polite">
-      <ol className="progress-stages">
+    <section className="progress-area" aria-label="Ingestion progress">
+      <div className="progress-heading">
+        <h2>Ingestion status</h2>
+        <p>Stages are confirmed when the server responds.</p>
+      </div>
+      <ol className="progress-stages" aria-label="Ingestion stages">
         {INGESTION_STAGES.map((label, index) => {
           const state = getStageState(index, status, failedStageIndex);
           return (
             <li key={label} className={`progress-stage stage-${state}`}>
               <span className="stage-icon" aria-hidden="true">{STAGE_ICON[state]}</span>
               <span>{label}</span>
+              <span className="stage-label">{STAGE_LABEL[state]}</span>
             </li>
           );
         })}
@@ -67,23 +77,21 @@ export function UploadProgress({
       <div className="progress-message">
         {!selectedFile && status !== "invalid" && <span>No file selected</span>}
         {status === "ready" && (
-          <span className="ready-status">
+          <span className="ready-status" role="status">
             <span aria-hidden="true">●</span> Ready to upload
           </span>
         )}
         {status === "uploading" && (
-          <span className="uploading-status">Uploading / Processing...</span>
+          <span className="uploading-status" role="status">Uploading / Processing...</span>
         )}
-        {status === "success" && <span className="success-status">{successMessage}</span>}
         {status === "error" && (
-          <span className="error-status">
+          <span className="error-status" role="alert">
             <strong>Upload failed</strong>
             <br />
             {errorTitle && errorTitle !== "Upload failed" ? `${errorTitle}: ` : ""}
             {errorMessage}
           </span>
         )}
-        {status === "invalid" && <span className="error-status">{errorMessage}</span>}
       </div>
     </section>
   );

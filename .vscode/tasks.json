@@ -733,6 +733,116 @@
 			"isBackground": false,
 			"problemMatcher": [],
 			"group": "test"
+		},
+		{
+			"label": "Phase 23 frontend verification",
+			"type": "shell",
+			"command": "Set-Location 'D:\\Gen AI Tool Dev\\Day6\\RAGPipeline\\recruitbot-web'; npm test; npm run lint; npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc",
+				"$eslint-stylish"
+			]
+		},
+		{
+			"label": "Phase 23 frontend dev server",
+			"type": "shell",
+			"command": "Set-Location 'D:\\Gen AI Tool Dev\\Day6\\RAGPipeline\\recruitbot-web'; npm run dev -- --host 127.0.0.1",
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Phase 23 frontend build verification",
+			"type": "shell",
+			"command": "Set-Location 'D:\\Gen AI Tool Dev\\Day6\\RAGPipeline\\recruitbot-web'; npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			]
+		},
+		{
+			"label": "Phase 24 frontend verification",
+			"type": "shell",
+			"command": "Set-Location 'D:\\Gen AI Tool Dev\\Day6\\RAGPipeline\\recruitbot-web'; npm test; npm run lint; npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc",
+				"$eslint-stylish"
+			]
+		},
+		{
+			"label": "Phase 25 frontend verification",
+			"type": "shell",
+			"command": "Set-Location 'D:\\Gen AI Tool Dev\\Day6\\RAGPipeline\\recruitbot-web'; npm test; npm run lint; npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc",
+				"$eslint-stylish"
+			]
+		},
+		{
+			"label": "Phase 25 frontend test rerun",
+			"type": "shell",
+			"command": "Set-Location 'D:\\Gen AI Tool Dev\\Day6\\RAGPipeline\\recruitbot-web'; npm test",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Phase 25 welcome adjustment verification",
+			"type": "shell",
+			"command": "Set-Location 'D:\\Gen AI Tool Dev\\Day6\\RAGPipeline\\recruitbot-web'; npm test; npm run lint; npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc",
+				"$eslint-stylish"
+			]
+		},
+		{
+			"label": "Phase 26 ingestion verification",
+			"type": "shell",
+			"command": "Set-Location 'D:\\Gen AI Tool Dev\\Day6\\RAGPipeline\\recruitbot-web'; npm test; npm run lint; npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc",
+				"$eslint-stylish"
+			]
+		},
+		{
+			"label": "Phase 27 feedback verification",
+			"type": "shell",
+			"command": "Set-Location 'D:\\Gen AI Tool Dev\\Day6\\RAGPipeline\\recruitbot-web'; npm test; npm run lint; npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc",
+				"$eslint-stylish"
+			]
+		},
+		{
+			"label": "Phase 28 responsive verification",
+			"type": "shell",
+			"command": "Set-Location 'D:\\Gen AI Tool Dev\\Day6\\RAGPipeline\\recruitbot-web'; npm test; npm run lint; npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc",
+				"$eslint-stylish"
+			]
+		},
+		{
+			"label": "Phase 28 tab UX verification",
+			"type": "shell",
+			"command": "Set-Location 'D:\\Gen AI Tool Dev\\Day6\\RAGPipeline\\recruitbot-web'; npm test; npm run lint; npm run build",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc",
+				"$eslint-stylish"
+			]
+		},
+		{
+			"label": "RecruitBot tab UX preview",
+			"type": "shell",
+			"command": "Set-Location 'D:\\Gen AI Tool Dev\\Day6\\RAGPipeline\\recruitbot-web'; npm run dev -- --host 127.0.0.1",
+			"isBackground": true,
+			"problemMatcher": []
 		}
 	]
 }

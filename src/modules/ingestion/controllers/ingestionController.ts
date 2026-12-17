@@ -317,7 +317,8 @@ export const ingestionController = {
       res.status(200).json({
         success: true,
         message: "Resume stored successfully",
-        resumeId: result.resumeId
+        resumeId: result.resumeId,
+        duplicate: result.duplicate
       });
     } catch (error) {
       sendError(res, error instanceof AppError
@@ -341,6 +342,10 @@ export const ingestionController = {
     res.locals.ingestionTimings = timings;
     try {
       const result = await new ResumeIngestionService().injectResume(req.file, timings);
+      if (result.duplicate) {
+        sendError(res, new AppError(409, "DUPLICATE_RESUME", "This resume has already been ingested"));
+        return;
+      }
       res.status(200).json({
         success: true,
         message: "Resume ingestion completed",
@@ -374,6 +379,7 @@ export const ingestionController = {
           success: true;
           fileName: string;
           resumeId: string;
+          duplicate: boolean;
           data: ResumeIngestionResult["data"];
         }
       | {
@@ -393,6 +399,7 @@ export const ingestionController = {
           success: true,
           fileName: file.originalname,
           resumeId: result.resumeId,
+          duplicate: result.duplicate,
           data: result.data
         });
       } catch (error) {

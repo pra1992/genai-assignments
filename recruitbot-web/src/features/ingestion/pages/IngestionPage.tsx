@@ -1,13 +1,17 @@
 import { ResumeUploadCard } from "../components/ResumeUploadCard";
-import { Link } from "react-router-dom";
+import { BrandAvatar } from "../../../components/common/BrandAvatar";
+import { WorkspaceTabs } from "../../../components/common/WorkspaceTabs";
 
 export function IngestionPage() {
   return (
     <main className="app-shell">
-      <Link className="ingestion-home" to="/">Candidate search</Link>
+      <WorkspaceTabs />
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
-      <ResumeUploadCard />
+      <div className="ingestion-content">
+        <BrandAvatar />
+        <ResumeUploadCard />
+      </div>
     </main>
   );
 }

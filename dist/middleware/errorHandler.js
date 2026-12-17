@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.errorHandler = errorHandler;
 const multer_1 = __importDefault(require("multer"));
 const AppError_1 = require("./AppError");
+const logger_1 = require("./logger");
 function errorHandler(err, req, res, _next) {
     let statusCode = 500;
     let errorCode = "INTERNAL_SERVER_ERROR";
@@ -53,7 +54,7 @@ function errorHandler(err, req, res, _next) {
     if (statusCode >= 500) {
         console.error(JSON.stringify({
             requestId: res.locals.requestId,
-            endpoint: req.path,
+            endpoint: (0, logger_1.requestLogPath)(req.originalUrl),
             errorCode
         }));
     }

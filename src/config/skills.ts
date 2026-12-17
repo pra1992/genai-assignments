@@ -9,6 +9,7 @@ export const SKILLS = [
   "MongoDB",
   "Jenkins",
   "Python",
+  "TypeScript",
   "C#",
   "C++",
   "Core Java",

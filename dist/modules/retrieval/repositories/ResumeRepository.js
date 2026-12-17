@@ -82,6 +82,21 @@ class ResumeRepository {
             .filter((document) => Array.isArray(document.embedding))
             .map((document) => [document._id.toString(), document.embedding]));
     }
+    async findResumeTexts(ids) {
+        const database = (0, database_1.getDatabase)();
+        if (!database) {
+            throw new AppError_1.AppError(503, "DB_CONNECTION_FAILED", "MongoDB is not connected");
+        }
+        const objectIds = ids.filter((id) => /^[0-9a-fA-F]{24}$/.test(id)).map((id) => new mongodb_1.ObjectId(id));
+        if (objectIds.length === 0)
+            return new Map();
+        const documents = await database.collection(env_1.env.mongodbCollectionName)
+            .find({ _id: { $in: objectIds } }, { projection: { rawText: 1 } })
+            .toArray();
+        return new Map(documents
+            .filter((document) => typeof document.rawText === "string" && document.rawText.trim().length > 0)
+            .map((document) => [document._id.toString(), document.rawText]));
+    }
     async findProfiles(ids) {
         const database = (0, database_1.getDatabase)();
         if (!database) {

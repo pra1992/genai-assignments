@@ -33,6 +33,7 @@ export interface SearchCandidate {
   role: string | null;
   skills?: string[];
   matchedSkills?: string[];
+  resumeSkillMentions?: string[];
   snippet?: string;
   bm25Score?: number;
   vectorScore?: number;
@@ -74,6 +75,11 @@ export interface FinalSearchResult {
   skills: string[];
   sources: ("bm25" | "vector")[];
   summary: string;
+  skillMentions?: {
+    requested: string[];
+    found: string[];
+    textAvailable: boolean;
+  };
 }
 
 export interface EndToEndResult {

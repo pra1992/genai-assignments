@@ -1,0 +1,81 @@
+I-INSTRUCTION:
+I want to implement add the below functionalities in the FRONTEND_WEB_INSTRUCTIONS_FINAL_V2_PHASE_VISIBLE.md file
+Help me design the frontend architecture for the below as individual phases and append them in the existing FRONTEND_WEB_INSTRUCTIONS_FINAL_V2_PHASE_VISIBLE.md file
+
+- Re-ranking of retrieved resumes
+- Deduplication of repeated results
+- Summarization of the final results
+- Complete end-to-end pipeline integration
+- Display all relevant results clearly on the UI
+
+I donot need code
+
+I want the clear implementation plan of how the above phases should work internally and how it can be built step by step
+
+ORGANIZE THE SOLUTION INTO PHASES AND APPEND THEM TO THE EXISTING FRONTEND ARCHITECTURE
+
+C-CONTEXT
+I have already built the RAG System(RecruitBot) with ingestion and Retrieval pipelines and built frontend for both of them.Currently the system is designed in the Frontend part up to Hybrid search.
+I want to add the above phases as well in the Frontend Implementation.md file
+
+The implementation of above phases should be compatible to the existing architecture and SHOULD BE IMPLEMENTED PHASE BY PHASE.
+The implementation should be simple to build. ONCE A PHASE IS COMPLETED , IT SHOULD GIVE CLEAR INFORMATION OF CHANGES ADDED AND SHOULD PROCEED TO NEXT PHASE POST APPROVAL
+
+E-EXAMPLE
+Once the implementation is completed, the system should follow the expected flow
+
+Example recruiter query:
+"Find Automation Engineers with Selenium and API Testing experience"
+Expected flow:
+Recruiter enters a search query
+↓
+System searches resumes
+↓
+Best matching candidates are identified based
+↓
+Re-ranking of retrieved resumes
+↓
+Deduplication of repeated results
+↓
+Summarization of the final results
+↓
+Complete end-to-end pipeline integration
+↓
+Display all relevant results clearly on the UI
+
+Every phase implementation should follow the unit test. Post implementation a full automated tests should be run internally to verify system works fine.
+
+P — PERSONA
+Act as an experienced Senior Solution architect with 16+ years of experience who can
+Design the solution for the real world application
+Keep the Design:
+practical
+easy to understand
+scalable
+maintainable
+Explain the things in a way that someone building the system can follow step by step.
+Recommend Industry standard approach wherever appropriate.
+
+O — OUTPUT FORMAT
+
+Append the new phases , as per the existing format in the Frontend Architecture.md file. Do not generate implementation code.
+
+T — TASK
+ Design the architecture of the new phases. The architecture should explain:
+how recruiter searches for skills
+how resumes are effectively searched
+how candidates are matched
+how results are ranked
+how AI can improve search quality and give the more refined context
+how the new frontend requirements should be implemented phase by phase
+Based on the requirements, identify and implement any additional search, retrieval, ranking,de-duplication, summarization, logging, monitoring, or AI techniques that would improve the overall search quality and user experience based on industry best practices. 
+Wherever applicable, implement:
+how search quality can be improved
+how candidate relevance can be improved
+how ranking accuracy can be improved
+how recruiter experience can be improved
+how system observability can be improved
+
+
+
+

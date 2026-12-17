@@ -167,6 +167,11 @@ test("repository inserts once, returns existing id, and propagates insert failur
   assert.equal(duplicate.duplicate, true);
   assert.equal(duplicate.resumeId, inserted.resumeId);
   assert.equal(docs.length, 1);
+  docs.length = 0;
+  const reinserted = await repository.insertResume(input);
+  assert.equal(reinserted.duplicate, false);
+  assert.notEqual(reinserted.resumeId, inserted.resumeId);
+  assert.equal(docs.length, 1);
   await assert.rejects(repository.insertResume({ ...input, resume: { name: " " } }), {
     errorCode: "RESUME_NAME_REQUIRED",
     statusCode: 422

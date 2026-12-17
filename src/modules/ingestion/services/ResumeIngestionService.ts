@@ -23,6 +23,7 @@ export interface IngestionTimings {
 
 export interface ResumeIngestionResult {
   resumeId: string;
+  duplicate: boolean;
   data: {
     name: string | null;
     role: string | null;
@@ -153,6 +154,7 @@ export class ResumeIngestionService {
 
       return {
         resumeId: repositoryResult.resumeId,
+        duplicate: repositoryResult.duplicate,
         data: {
           name: resume.name ?? null,
           role: resume.role ?? null,

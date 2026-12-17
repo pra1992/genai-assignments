@@ -1,4 +1,8 @@
-export type SearchMode = "vector" | "bm25" | "hybrid";
+export type SearchMode = "vector" | "bm25" | "hybrid" | "pipeline";
+export type RetrievalMode = Exclude<SearchMode, "pipeline">;
+export type {
+  CandidatePoolResponse, RerankResponse, SummaryResponse, PipelineResponse, PipelineOptions
+} from "../lib/api/pipeline.contracts";
 
 export interface SearchResult {
   resumeId: string;

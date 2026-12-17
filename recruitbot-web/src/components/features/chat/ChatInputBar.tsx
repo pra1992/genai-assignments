@@ -9,11 +9,12 @@ export function ChatInputBar({ query, setQuery, onSubmit }: {
 }) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const isSearching = useSearchStore((state) => state.isSearching);
+  const pipelineSelected = useSearchStore((state) => state.searchType === "pipeline");
   useEffect(() => {
     if (!query && inputRef.current) inputRef.current.style.height = "";
   }, [query]);
   const submit = () => {
-    if (!query.trim() || isSearching) return;
+    if (!query.trim() || (isSearching && !pipelineSelected)) return;
     onSubmit(query.trim());
   };
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -40,7 +41,7 @@ export function ChatInputBar({ query, setQuery, onSubmit }: {
           }}
           placeholder="Describe a candidate..."
         />
-        <button type="submit" disabled={!query.trim() || isSearching} aria-label="Send"><Send size={18} /></button>
+        <button type="submit" disabled={!query.trim() || (isSearching && !pipelineSelected)} aria-label="Send"><Send size={18} /></button>
       </div>
       <small>Press Enter to search · Shift+Enter for new line</small>
     </form>

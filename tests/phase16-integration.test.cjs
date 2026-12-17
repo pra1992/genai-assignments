@@ -40,9 +40,9 @@ test("ingestion API with synthetic PDF and isolated external services", async (t
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body)
   });
-  const upload = () => {
+  const upload = (pdf = syntheticResumePdf()) => {
     const form = new FormData();
-    form.append("file", new Blob([syntheticResumePdf()], { type: "application/pdf" }), "synthetic.pdf");
+    form.append("file", new Blob([pdf], { type: "application/pdf" }), "synthetic.pdf");
     return { method: "POST", body: form };
   };
 
@@ -81,17 +81,23 @@ test("ingestion API with synthetic PDF and isolated external services", async (t
     const embedding = await embeddingResponse.json();
     assert.equal(embeddingResponse.status, 200);
     assert.equal(embedding.embedding.length, 1536);
-    const storedResponse = await localFetch(`${base}/resume/store`, json({
+    const storeInput = {
       fileName: "store-test.pdf",
       rawText: "Alex Sample Python",
       resume: { name: "Alex Sample", skills: ["Python"] },
       embedding: embedding.embedding
-    }));
+    };
+    const storedResponse = await localFetch(`${base}/resume/store`, json(storeInput));
     const stored = await storedResponse.json();
     assert.equal(storedResponse.status, 200);
+    assert.equal(stored.duplicate, false);
     const doc = docs.find((item) => item._id.toString() === stored.resumeId);
     assert.equal(doc.name, "Alex Sample");
     assert.equal(doc.embedding.length, 1536);
+    const duplicateResponse = await localFetch(`${base}/resume/store`, json(storeInput));
+    const duplicate = await duplicateResponse.json();
+    assert.equal(duplicate.duplicate, true);
+    assert.equal(duplicate.resumeId, stored.resumeId);
   });
 
   await t.test("complete PDF ingestion persists parsed fields and vector", async () => {
@@ -111,6 +117,31 @@ test("ingestion API with synthetic PDF and isolated external services", async (t
     assert.equal(result.requestId, response.headers.get("x-request-id"));
   });
 
+  await t.test("duplicate, updated, and deleted resumes reflect MongoDB state", async () => {
+    const original = docs.find((doc) => doc.fileName === "synthetic.pdf");
+    const response = await localFetch(`${base}/resume/inject`, upload());
+    const result = await response.json();
+    assert.equal(response.status, 409);
+    assert.equal(result.success, false);
+    assert.equal(result.errorCode, "DUPLICATE_RESUME");
+    assert.equal(result.message, "This resume has already been ingested");
+    assert.equal(result.requestId, response.headers.get("x-request-id"));
+    assert.equal(docs.filter((doc) => doc.fileName === "synthetic.pdf").length, 1);
+
+    const updated = await localFetch(`${base}/resume/inject`, upload(
+      syntheticResumePdf(["Alex Sample", "Software Engineer", "Python MongoDB", "New experience"])
+    ));
+    assert.equal(updated.status, 200);
+    assert.equal(docs.filter((doc) => doc.fileName === "synthetic.pdf").length, 2);
+
+    docs.splice(docs.indexOf(original), 1);
+    const reingested = await localFetch(`${base}/resume/inject`, upload());
+    const reingestedResult = await reingested.json();
+    assert.equal(reingested.status, 200);
+    assert.notEqual(reingestedResult.resumeId, original._id.toString());
+    assert.equal(docs.filter((doc) => doc.fileName === "synthetic.pdf").length, 2);
+  });
+
   await t.test("batch endpoint ingests multiple PDF files", async () => {
     const form = new FormData();
     form.append("files", new Blob([syntheticResumePdf()], { type: "application/pdf" }), "batch-one.pdf");
@@ -128,9 +159,16 @@ test("ingestion API with synthetic PDF and isolated external services", async (t
     assert.equal(result.results.length, 2);
     for (const item of result.results) {
       assert.equal(item.success, true);
+      assert.equal(item.duplicate, false);
       assert.ok(ObjectId.isValid(item.resumeId));
       assert.ok(docs.some((doc) => doc._id.toString() === item.resumeId));
     }
+    const duplicateForm = new FormData();
+    duplicateForm.append("files", new Blob([syntheticResumePdf()], { type: "application/pdf" }), "batch-one.pdf");
+    const duplicateResponse = await localFetch(`${base}/resume/inject/batch`, { method: "POST", body: duplicateForm });
+    const duplicateResult = await duplicateResponse.json();
+    assert.equal(duplicateResult.results[0].duplicate, true);
+    assert.equal(duplicateResult.results[0].resumeId, result.results[0].resumeId);
   });
 
   await t.test("batch endpoint uses Naukri filenames when resume names are not parsed", async () => {

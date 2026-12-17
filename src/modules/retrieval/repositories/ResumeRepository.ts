@@ -116,6 +116,22 @@ export class ResumeRepository {
       .map((document) => [document._id.toString(), document.embedding as number[]]));
   }
 
+  async findResumeTexts(ids: string[]): Promise<Map<string, string>> {
+    const database = getDatabase();
+    if (!database) {
+      throw new AppError(503, "DB_CONNECTION_FAILED", "MongoDB is not connected");
+    }
+    const objectIds = ids.filter((id) => /^[0-9a-fA-F]{24}$/.test(id)).map((id) => new ObjectId(id));
+    if (objectIds.length === 0) return new Map();
+    const documents = await database.collection<RetrievedResume>(env.mongodbCollectionName)
+      .find({ _id: { $in: objectIds } }, { projection: { rawText: 1 } })
+      .toArray();
+    return new Map(documents
+      .filter((document): document is RetrievedResume & { rawText: string } =>
+        typeof document.rawText === "string" && document.rawText.trim().length > 0)
+      .map((document) => [document._id.toString(), document.rawText]));
+  }
+
   async findProfiles(ids: string[]): Promise<Map<string, RetrievedResume & { headText?: string }>> {
     const database = getDatabase();
     if (!database) {

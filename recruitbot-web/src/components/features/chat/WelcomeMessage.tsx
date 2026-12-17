@@ -9,6 +9,7 @@ export function WelcomeMessage() {
         <li>Vector Search finds similar meanings.</li>
         <li>BM25 Keyword matches search terms.</li>
         <li>Hybrid combines both approaches.</li>
+        <li>Candidate pipeline combines search, deduplication by resume ID, re-ranking, and candidate fit summarization.</li>
       </ul>
     </BotBubble>
   );

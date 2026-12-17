@@ -3,7 +3,6 @@ import { UploadButton } from "./UploadButton";
 import { UploadProgress } from "./UploadProgress";
 import { UploadResult } from "./UploadResult";
 import { ingestResume } from "../services/ingestion.api";
-import { getFileFingerprint } from "../services/fileFingerprint";
 import { validateResumeFile, VALIDATION_MESSAGES } from "../services/fileValidation";
 import { describeIngestionError } from "../services/ingestionErrors";
 import type { ResumeIngestionError } from "../types/ingestion.types";
@@ -19,15 +18,8 @@ export function ResumeUploadCard() {
     startUpload,
     setUploadSuccess,
     setUploadError,
-    markIngested,
     resetIngestion
   } = useIngestionStore();
-
-  const duplicateError: ResumeIngestionError = {
-    success: false,
-    errorCode: "DUPLICATE_RESUME",
-    message: "This resume has already been ingested"
-  };
 
   const validationError = (message: string): ResumeIngestionError => ({
     success: false,
@@ -35,7 +27,7 @@ export function ResumeUploadCard() {
     message
   });
 
-  const handleFileSelected = async (file: File | null) => {
+  const handleFileSelected = (file: File | null) => {
     setSelectedFile(file);
     if (!file) {
       return;
@@ -45,11 +37,6 @@ export function ResumeUploadCard() {
       setSelectedFile(null);
       setUploadError(validationError(message));
       return;
-    }
-    const fingerprint = await getFileFingerprint(file);
-    const current = useIngestionStore.getState();
-    if (current.selectedFile === file && current.ingestedFingerprints.includes(fingerprint)) {
-      setUploadError(duplicateError);
     }
   };
 
@@ -64,17 +51,10 @@ export function ResumeUploadCard() {
       setUploadError(validationError(message ?? VALIDATION_MESSAGES.noFile));
       return;
     }
-    const fingerprint = await getFileFingerprint(file);
-    if (useIngestionStore.getState().ingestedFingerprints.includes(fingerprint)) {
-      setUploadError(duplicateError);
-      return;
-    }
-
     startUpload();
 
     try {
       const result = await ingestResume(file);
-      markIngested(fingerprint);
       setUploadSuccess(result);
     } catch (error) {
       const apiError = error as ResumeIngestionError;
@@ -102,6 +82,7 @@ export function ResumeUploadCard() {
         <div>
           <p className="eyebrow">RecruitBot</p>
           <h1 id="resume-ingestion-heading">Resume ingestion</h1>
+          <p className="ingestion-intro">Add one resume to your candidate workspace.</p>
         </div>
         <span className="step-badge">1 of 1</span>
       </header>
@@ -113,11 +94,12 @@ export function ResumeUploadCard() {
           <UploadDropzone
             selectedFile={selectedFile}
             disabled={isUploading}
+            validationMessage={status === "invalid" ? describedError?.detail : undefined}
             onFileSelected={handleFileSelected}
           />
 
           <div className="browse-row">
-            <span>{selectedFile ? "PDF selected" : "PDF only · one resume"}</span>
+            <span id="pdf-upload-limits">PDF only · maximum 5 MB · one resume</span>
             <button
               className="browse-button"
               type="button"
@@ -129,7 +111,7 @@ export function ResumeUploadCard() {
           </div>
 
           <UploadButton
-            disabled={isUploading || error?.errorCode === "DUPLICATE_RESUME"}
+            disabled={isUploading}
             isUploading={isUploading}
             onClick={handleUpload}
           />
@@ -156,7 +138,6 @@ export function ResumeUploadCard() {
       <UploadProgress
         selectedFile={selectedFile}
         status={status}
-        successMessage={successResult?.message}
         errorMessage={describedError?.detail}
         errorTitle={describedError?.title}
         failedStageIndex={describedError?.stageIndex}

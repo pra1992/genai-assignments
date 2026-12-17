@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import multer from "multer";
 import { AppError } from "./AppError";
+import { requestLogPath } from "./logger";
 
 export function errorHandler(
   err: unknown,
@@ -56,7 +57,7 @@ export function errorHandler(
   if (statusCode >= 500) {
     console.error(JSON.stringify({
       requestId: res.locals.requestId,
-      endpoint: req.path,
+      endpoint: requestLogPath(req.originalUrl),
       errorCode
     }));
   }
