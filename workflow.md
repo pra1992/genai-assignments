@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This repository contains a browser application that turns user-story details into structured test cases with Groq and can fetch Jira issues for a configured project. The frontend never connects directly to Groq or Jira; all provider calls are made by the backend.
+This repository contains a browser application that turns user-story details into structured test cases and can fetch Jira issues for a configured project. The frontend never connects directly to model providers or Jira; all provider calls are made by the backend.
 
 ## System Context
 
@@ -13,8 +13,11 @@ flowchart LR
     API -->|POST /api/generate-tests| Generate[Generate route]
     Generate --> Validate[Zod request validation]
     Validate --> Prompt[Prompt builder]
-    Prompt --> Groq[Groq chat completions]
-    Groq --> Parse[Parse and validate model JSON]
+    Prompt --> Legacy[Legacy Groq when routing disabled]
+    Prompt --> Route[Model policy and bounded fallback when enabled]
+    Route --> Models[LangChain Groq / OpenAI / Anthropic]
+    Legacy --> Parse[Parse and validate model JSON]
+    Models --> Parse
     Parse --> UI
     API -->|POST /api/jira/connect| JiraRoute[Jira route]
     JiraRoute --> JiraClient[Jira client]
@@ -35,6 +38,11 @@ flowchart LR
 | `frontend/.env` | Public Vite API URL only; values prefixed `VITE_` are bundled into the browser. |
 | `backend/src/server.ts` | Loads the workspace-root `.env`, configures Express/CORS/body parsing, exposes health check, and mounts API routes. |
 | `backend/src/routes/generate.ts` | Validates generation input, invokes prompt and Groq services, validates model output, and returns JSON. |
+| `backend/src/routes/routedGenerate.ts` | Handles routed generation responses, request IDs, cancellation and safe errors. |
+| `backend/src/services/generationService.ts` | Selects approved models, enforces attempt/time budgets, and validates generated cases. |
+| `backend/src/llm/modelRegistry.ts` and `backend/src/llm/modelRouter.ts` | Validate policy and compute eligible model order. |
+| `backend/src/llm/langchainClient.ts` | Calls provider chat models through LangChain. |
+| `backend/src/observability/generationMetrics.ts` | Emits sanitized events and keeps local aggregate counts and totals. |
 | `backend/src/schemas.ts` | Zod request, test-case, and response schemas. |
 | `backend/src/prompt.ts` | Defines system instructions and builds the user-story prompt. |
 | `backend/src/llm/groqClient.ts` | Calls the Groq OpenAI-compatible chat-completions API. |
@@ -52,11 +60,13 @@ flowchart LR
 1. The user enters Story Title, Summary, and Acceptance Criteria. Description and Additional Info are optional. The UI requires the first three values.
 2. `App.tsx` submits the typed request through `frontend/src/api.ts` to `POST /api/generate-tests`.
 3. Express validates the request using `GenerateRequestSchema`.
-4. `buildPrompt` combines the fields with the system prompt, and `GroqClient` calls the configured Groq model.
-5. The route parses the model response as JSON and validates it against `GenerateResponseSchema`.
+4. `buildPrompt` combines the fields with the system prompt. Depending on the flag, `GroqClient` calls Groq directly, or the generation service selects an approved model and invokes its LangChain adapter.
+5. The response is parsed as JSON and its cases are validated. In routing mode, eligible failures can trigger a bounded switch, and the response includes routing metadata.
 6. The frontend renders test cases, including expandable details, model information, and token usage when available.
 
-Request failures are reported as HTTP 400 for invalid input, HTTP 502 for provider/model failures, and HTTP 500 for unexpected route errors.
+Legacy request failures use HTTP 400 for invalid input, HTTP 502 for provider/model failures, and HTTP 500 for unexpected errors. Routing mode uses safe error codes and a request ID, with 4xx/5xx statuses described in the backend architecture plan.
+
+The backend has LangChain provider adapters and a model registry/routing policy. With `LLM_ROUTING_ENABLED=false`, generation uses the legacy Groq client. With the flag enabled, the generation service chooses an approved eligible Groq, OpenAI or Anthropic model, validates its output and can try another candidate within the request budget. Test seams allow generation and Jira routes to be exercised without calling external services.
 
 ### Connect to Jira
 
@@ -96,5 +106,6 @@ Useful checks:
 
 ```powershell
 npm run typecheck
+npm test --workspace backend
 Invoke-RestMethod http://localhost:8090/api/health
 ```

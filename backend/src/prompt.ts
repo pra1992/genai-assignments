@@ -14,10 +14,7 @@ CRITICAL: You must return ONLY valid JSON matching this exact schema:
       "expectedResult": "string",
       "category": "string (e.g., Positive|Negative|Edge|Authorization|Non-Functional)"
     }
-  ],
-  "model": "string (optional)",
-  "promptTokens": 0,
-  "completionTokens": 0
+  ]
 }
 
 Guidelines:

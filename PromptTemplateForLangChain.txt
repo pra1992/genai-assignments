@@ -1,0 +1,67 @@
+
+
+Prompt 1
+
+I - Instruction
+
+Understand the existing project architecture which establishes connectivity with JIRA Fetch the Userstories and Generate Testcases from them.
+
+Help me designing the implementation of Langchain into the existing framework for model switching based on conditions
+
+I want the steps to be simple and practical
+
+DONOT ASSUME THAT I KNOW THE INTERNAL ARCHITECTURE FOR THIS NEW IMPLEMENTATION.
+
+Decide the required:
+-Backend Flow
+- APIs
+- Folder Structures
+- services
+- database structure
+-processing flow
+- validations
+- logging
+- Error Handling and Fallback Mechanism
+- Monitoring and Observability
+- Correct Fallback Mechanism
+
+Based on this new requirement GENERATE ONLY THE ARCHITECTURE AND IMPLEMENTATION PLANNING.md FILE SEPERATELY FOR BACKEND AND FRONTEND.
+
+Currently we have groqClient.TS, add atleast 2 LLM providers like Anthropic/ Open AI to the project with LangChain.
+
+Explain everything step by step in a clean structure.
+
+IMPLEMENTATION SHOULD BE PHASE BY PHASE. DONOT GENERATE ANY CODE NOW. FIRST CREATE IMPLEMENTATION DOCUMENTS ONLY.
+
+FIRST BACKEND IMPLEMENTATION SHOULD BE COMPLETED WITH ALL PHASES AND THEN FRONTED IMPLEMENTATION STEPS SHOULD BE FOLLOWED
+
+FINALLY, THE NECESSARY INTEGRATION STEPS OF BACKEND AND FRONTEND TO BE ARTCULATED PHASE BY PHASE.
+
+C- Context:
+
+To the existing Userstory to Testcase generator project, I want to implement Langchain so that Models can be switched based on below conditions. NOTE: YOU CAN ALSO ADD OTHER CONDITIONS AS WELL APART FROM BELOW ONES IF NEEDED.
+-Specific Model selection based on Task Complexity
+- Handling API rate limits (429 Error)
+- Model availability issues
+- Context Window limits
+
+Test the conditions to make sure model switching works correctly.
+
+Add necessary LATEST Langchain dependencies in package.json and implement phase by phase. 
+
+O- Output:
+
+An enhanced user story to Test Case generator tool with latest LangChain to support configurabale model switching and appropriate fallback behavior.
+
+T- Tone:
+
+A Senior Gen AI Architect(16+ years) with expertise in full statck application development implementing enterprise level solutions.
+
+
+
+
+
+
+
+
+

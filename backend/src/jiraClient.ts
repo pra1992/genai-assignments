@@ -1,5 +1,7 @@
 import fetch from 'node-fetch'
+import { Readable } from 'node:stream'
 import { getJiraApiToken } from './jiraCredentialStore'
+import { JiraError, jiraHttpError } from './jira/jiraErrors'
 
 export interface JiraStory {
   id: string
@@ -22,8 +24,6 @@ export class JiraClient {
 
     if (!this.email || !this.baseUrl || !this.projectKey) {
       console.warn('JIRA configuration is incomplete. Set JIRA_BASE_URL, JIRA_EMAIL, and JIRA_PROJECT_KEY.')
-    } else {
-      console.log(`JIRA configured for project: ${this.projectKey}`)
     }
   }
 
@@ -34,20 +34,18 @@ export class JiraClient {
 
   async connectAndFetchStories(): Promise<JiraStory[]> {
     if (!this.email || !this.baseUrl || !this.projectKey) {
-      throw new Error('JIRA configuration is incomplete. Please set JIRA_BASE_URL, JIRA_EMAIL, and JIRA_PROJECT_KEY in the backend environment.')
+      throw new JiraError('JIRA_CONFIGURATION_ERROR', 502, 'JIRA configuration is incomplete. Please set JIRA_BASE_URL, JIRA_EMAIL, and JIRA_PROJECT_KEY in the backend environment.')
     }
 
     const apiToken = await getJiraApiToken()
     if (!apiToken) {
-      throw new Error('JIRA API token is not stored. Run npm run setup:jira-token --workspace backend.')
+      throw new JiraError('JIRA_CONFIGURATION_ERROR', 502, 'JIRA API token is not stored. Run npm run setup:jira-token --workspace backend.')
     }
 
     const baseUrl = this.baseUrl.replace(/\/$/, '')
     const project = this.projectKey.replace(/"/g, '\\"')
     const jql = encodeURIComponent(`project="${project}" ORDER BY created DESC`)
     const endpoint = `${baseUrl}/rest/api/3/search/jql?jql=${jql}&fields=summary,status,issuetype,key,self&maxResults=50`
-
-    console.log(`Fetching JIRA stories from: ${endpoint}`)
 
     const response = await fetch(endpoint, {
       method: 'GET',
@@ -59,8 +57,8 @@ export class JiraClient {
     })
 
     if (!response.ok) {
-      const errorText = await response.text()
-      throw new Error(`JIRA API error: ${response.status} ${response.statusText} - ${errorText}`)
+      if (response.body instanceof Readable) response.body.destroy()
+      throw jiraHttpError(response.status, response.headers.get('retry-after'))
     }
 
     const data = await response.json() as any
