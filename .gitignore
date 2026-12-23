@@ -4,6 +4,7 @@ client/node_modules/
 
 # Environment variables
 .env
+client/.env.local
 
 # Build files
 client/build/

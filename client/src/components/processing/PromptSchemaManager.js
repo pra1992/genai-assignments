@@ -473,7 +473,7 @@ function parseAndRepairLlmOutput(raw) {
   };
 }
 
-function PromptSchemaManager() {
+function PromptSchemaManager({ onOpenPersistent }) {
   const [tabValue, setTabValue] = useState(2); // Start on Test & Preview
   const [jsonSchema, setJsonSchema] = useState(DEFAULT_JSON_SCHEMA);
   const [promptTemplate, setPromptTemplate] = useState(DEFAULT_PROMPT_TEMPLATE);
@@ -2212,6 +2212,10 @@ Return ONLY a strict JSON object with this exact schema:
                     }
                   }}
                 />
+                {onOpenPersistent && <Button sx={{ mt: 2 }} variant="outlined"
+                  onClick={() => onOpenPersistent({ sourceType: 'text', query: testQuery })}>
+                  Open in Persistent Generation
+                </Button>}
               </Box>
 
               {/* Action Buttons Bar */}

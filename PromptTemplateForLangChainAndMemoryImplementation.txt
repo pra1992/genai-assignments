@@ -1,0 +1,68 @@
+
+I-Instruction:
+
+Understand the existing project architecture , which users RAG System to generate Test Cases and work on below requirements
+
+a) LangChain Integration: Integrate LangChain into the existing RAG Test Case Generator application.
+b) MongoDB Collection: Create a separate MongoDB collection to store memory and test case generation history.
+c) Persistent Memory: Implement Memory Functionality using LangChain and MongoDB to maintain conversation context across sessions.
+d) Unique Identifiers: Generate unique conversation IDs, execution IDs(whereever applicable), and memory record IDs to track each test case generation.
+d) Generation Metadata: Store the user's query, generated test cases, conversation and execution details and the generation date and time in MongoDb.
+f) The quality of Test Cases should be improved in iterations based on user feedbacks
+Help me in implementation of above changes in the existing Framework
+
+I want the steps to be simple and practical
+
+DONOT ASSUME THAT I KNOW THE INTERNAL ARCHITECTURE FOR THIS NEW IMPLEMENTATION
+
+Decide the required:
+- Backend Flow
+- APIs
+- Folder Structures
+- Services
+- Database Structure
+- Processing Flow
+- Validations
+- Logging
+- Error Handling and Fallback Mechanism
+- Monitoring and Observability
+- Necessary Load Balance and rate limits arrival.
+
+Based on this GENERATE ONLY THE ARCHITECTURE AND IMPLEMENTATION PLANNING.md FILE SEPERATELY FOR BACKEND AND FRONTEND.
+[STRICT] DONOT CHANGE THE EXISTING IMPLEMENTATION. IF NEEDED ADD THE NEW IMPLEMENTATIONS AND SEGREGATE AS BACKEND AND FRONTEND.
+[MANDATORY] IMPLEMENTATION SHOULD BE DONE PHASE BY PHASE ONLY. ONCE A PHASE IS COMPLETED POST APPROVAL THEN MOVE TO NEXT PHASE. BACKEND IMPLEMENTATIONS SHOULD BE COMPLETED BEFORE FRONTEND.
+[MANDATORY]: Integration of Backend to Frontend should be done only at last.
+[STRICT]: DONOT WRITE ANY CODE IN THE IMPLEMENTATION DOCUMENTS.
+[STRICT]: UNDERSTAND THE EXISTING IMPLEMENTATION. IF THERE IS ANY FEATURE TO APPROVE OR REJECT OR EDIT TESTCASES WITH USER FEEDBACK ALREADY EXIST, DONOT EDIT THEM. ELSE IMPLEMENT THESE FUNCTIONALITY AS WELL.
+[STRICT]: LangChain should be atleast implemented with 2 model providers Groq and Open AI.
+[STRICT]: CREATE A SEPARATE PHASE FOR CREATING NECESSARY PARAMETERS IN THE .env files FOR STORING NECESSARY COLLECTIONS IN MONGODB BASED ON THE REQUIREMENT. DURING IMPLEMENTATION INSTRUCT THE USER TO CREATE. ONCE USER CONFIRMED WITH CREATION OF COLLECTIONS, DO THE NECESSARY UPDATE OF .env Files AND PROJECT AND PROCEED WITH IMPLEMENTATION.
+          IMPLEMENT BEST APPROACH FOR CREATING .env PARAMETERS FOR PERSISTANT MEMORY IMPLEMENTATION.
+
+C-Context:
+
+To the existing Project of creating Testcases from RAG System, 	Implemeny LangChain and Persistant memory as per above instructions.
+
+LangChain specifically can have below conditons
+
+- Model Switching based on Task Complexity
+- Prompt Template
+- Chaining
+- Memory
+
+Also implement persistant memory as per thr instructions.
+
+Test the implementations phase by phase and make sure LangChain and persistant memory changes are working
+
+Add necessary LATEST Langchain dependencies in package.json
+
+O-Output:
+
+An enhanced RAG Test Case Generator application that maintains persistant conversation memory and stores test case generation history and user feedbacks in a separate MongoDB Collections.
+
+P-Persona:
+
+A Senior Gen AI Architect(16+ years) with expertise in full stack application development implementing enterprise level solutions.
+
+
+
+

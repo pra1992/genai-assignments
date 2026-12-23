@@ -21,6 +21,13 @@ import { JiraTestCaseContextService } from '../src/services/jira/JiraTestCaseCon
 import { createJiraTestCaseRouter } from './routes/jiraTestCaseRoutes.js';
 import { JiraTestCaseGenerationService } from '../src/services/jira/JiraTestCaseGenerationService.js';
 import { createJiraTestCaseGenerationRouter } from './routes/jiraTestCaseGenerationRoutes.js';
+import { getPersistenceConfig } from '../src/services/persistentGeneration/readiness.js';
+import { createPersistenceStore } from '../src/services/persistentGeneration/repositories/createPersistenceStore.js';
+import { getGenerationConfig } from '../src/services/persistentGeneration/langchainGeneration.js';
+import { TestCaseGenerationService } from '../src/services/persistentGeneration/TestCaseGenerationService.js';
+import { ConversationService } from '../src/services/persistentGeneration/ConversationService.js';
+import { createPersistentGenerationRouter, createPersistentGateway, localOnly } from './routes/persistentGenerationRoutes.js';
+import { PersistentOperations } from '../src/services/persistentGeneration/operations.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -34,9 +41,20 @@ if (process.platform === 'darwin' && process.env.ENABLE_CUSTOM_DNS === 'true') {
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+const persistentPath = '/api/v1/persistent-generation';
+const persistenceEnabled = process.env.RAG_PERSISTENCE_ENABLED === 'true';
+const persistentOperations = new PersistentOperations();
 
 // Middleware
-app.use(cors());
+if (persistenceEnabled) {
+  app.use(persistentPath, createPersistentGateway(persistentOperations));
+}
+const legacyCors = cors();
+app.use((req, res, next) => {
+  const requestPath = req.path.toLowerCase();
+  if (persistenceEnabled && (requestPath === persistentPath || requestPath.startsWith(`${persistentPath}/`))) return next();
+  legacyCors(req, res, next);
+});
 app.use(express.json());
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
@@ -50,6 +68,51 @@ const jiraTestCaseGenerationService = new JiraTestCaseGenerationService({
 app.use('/api/jira', createJiraRouter(jiraService, jiraMongoIngestionService));
 app.use('/api/jira/test-cases', createJiraTestCaseRouter(jiraTestCaseContextService));
 app.use('/api/jira/test-cases', createJiraTestCaseGenerationRouter(jiraTestCaseGenerationService));
+
+let persistentStore;
+let persistentRouter;
+let persistentInitializing;
+if (persistenceEnabled) {
+  app.use(persistentPath, localOnly, async (req, res, next) => {
+    if (req.method === 'GET' && /^\/health\/?$/i.test(req.path)) return res.json({ status: 'ok' });
+    try {
+      if (!persistentRouter) {
+        if (!persistentInitializing) {
+          persistentInitializing = (async () => {
+            const config = getPersistenceConfig(process.env);
+            const generationConfig = getGenerationConfig(process.env);
+            const ownerId = process.env.RAG_LOCAL_PRINCIPAL?.trim();
+            if (!ownerId || ownerId.length > 200) throw new Error('Local principal is not configured');
+            const store = await createPersistenceStore(config);
+            try {
+              const generator = new TestCaseGenerationService({
+                db: store.db, jiraContextService: jiraTestCaseContextService, config: generationConfig
+              });
+              persistentRouter = createPersistentGenerationRouter({
+                repository: store.repository,
+                conversationService: new ConversationService({ repository: store.repository, generator }),
+                ownerId, readiness: store.readiness, operations: persistentOperations, useOperationsMiddleware: false
+              });
+              persistentStore = store;
+            } catch (error) {
+              await store.close();
+              throw error;
+            }
+          })().finally(() => { persistentInitializing = null; });
+        }
+        await persistentInitializing;
+      }
+      persistentRouter(req, res, next);
+    } catch (error) {
+      console.error(`Persistent generation initialization failed; correlation ${req.correlationId}`);
+      req.persistent.errorCode = 'STORAGE_UNAVAILABLE';
+      res.status(503).json({ error: {
+        code: 'STORAGE_UNAVAILABLE', message: 'Persistent generation is unavailable', retryable: true,
+        correlationId: req.correlationId
+      } });
+    }
+  });
+}
 
 // Configure multer for file uploads
 const storage = multer.diskStorage({
@@ -3355,7 +3418,14 @@ function handleShutdown(signal) {
   isShuttingDown = true;
   console.log(`\n🛑 Received ${signal}, releasing port ${PORT}...`);
   if (serverInstance) {
-    serverInstance.close(() => {
+    serverInstance.close(async () => {
+      if (persistentStore) {
+        try {
+          await persistentStore.close();
+        } catch (error) {
+          console.error('Persistent generation storage shutdown failed');
+        }
+      }
       console.log('✅ Port released cleanly.');
       process.exit(0);
     });
@@ -3376,5 +3446,6 @@ process.on('unhandledRejection', (reason, promise) => {
 });
 
 process.on('SIGTERM', () => handleShutdown('SIGTERM'));
+if (persistenceEnabled) process.on('SIGINT', () => handleShutdown('SIGINT'));
 
 startServer(PORT);

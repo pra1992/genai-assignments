@@ -100,7 +100,7 @@ const dataTypeConfig = {
   }
 };
 
-function ConvertToJson() {
+function ConvertToJson({ onOpenPersistent }) {
   const [selectedFile, setSelectedFile] = useState(null);
   const [dataType, setDataType] = useState('testcases');
   const [sheetName, setSheetName] = useState(dataTypeConfig.testcases.defaultSheet);
@@ -765,6 +765,12 @@ function ConvertToJson() {
                                 sx={{ ml: 1 }}
                               />
                             )}
+                            {selectedStoryKey && onOpenPersistent && (
+                              <Button sx={{ ml: 1 }} variant="outlined"
+                                onClick={() => onOpenPersistent({ sourceType: 'jira', storyKey: selectedStoryKey })}>
+                                Open in Persistent Generation
+                              </Button>
+                            )}
                             {selectedStoryKey && (
                               <Card
                                 variant="outlined"
@@ -777,6 +783,21 @@ function ConvertToJson() {
                                   titleTypographyProps={{ fontWeight: 700, fontSize: '0.9375rem' }}
                                 />
                                 <CardContent>
+                                  <Alert severity="info" sx={{ mb: 2 }}>
+                                    This original generator does not save conversations, executions, or feedback in the persistent collections.
+                                    {onOpenPersistent ? (
+                                      <>
+                                        {' '}To save and review cases, open the persistent workspace and generate them there.
+                                        Existing results are not transferred.
+                                        <Box>
+                                          <Button color="inherit" size="small"
+                                            onClick={() => onOpenPersistent({ sourceType: 'jira', storyKey: selectedStoryKey })}>
+                                            Open Persistent Generation
+                                          </Button>
+                                        </Box>
+                                      </>
+                                    ) : ' Enable the persistent workspace to generate and review saved cases.'}
+                                  </Alert>
                                   <Grid container spacing={2} alignItems="center" sx={{ mb: 2 }}>
                                     <Grid item xs={12} sm={5}>
                                       <FormControl fullWidth size="small">

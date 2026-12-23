@@ -54,7 +54,11 @@ import RerankingSearch from './components/search/RerankingSearch';
 import QueryPreprocessing from './components/processing/QueryPreprocessing';
 import SummarizationDedup from './components/processing/SummarizationDedup';
 import PromptSchemaManager from './components/processing/PromptSchemaManager';
+import PersistentGenerationWorkspace from './components/persistentGeneration/PersistentGenerationWorkspace';
 import Settings from './components/settings/Settings';
+
+const persistentMode = import.meta.env.VITE_PERSISTENT_WORKSPACE_MOCK === 'true'
+  ? 'mock' : import.meta.env.VITE_PERSISTENT_WORKSPACE_ENABLED === 'true' ? 'api' : null;
 
 // Ultra-modern, high-contrast & rich enterprise theme
 const createEnterpriseTheme = (mode) => createTheme({
@@ -704,6 +708,13 @@ const sidebarSections = [
         component: PromptSchemaManager,
         description: 'Configure system prompt templates',
       },
+      ...(persistentMode ? [{
+        id: 'persistent-generation',
+        label: persistentMode === 'mock' ? 'Persistent Generation (Mock)' : 'Persistent Generation',
+        icon: <AutoAwesomeIcon />,
+        component: PersistentGenerationWorkspace,
+        description: 'Preview the persistent generation workflow with mock data',
+      }] : []),
     ]
   },
   {
@@ -725,6 +736,8 @@ const allMenuItems = sidebarSections.flatMap(s => s.items);
 
 function App() {
   const [selectedMenuItem, setSelectedMenuItem] = useState('convert');
+  const [unsavedPersistentReview, setUnsavedPersistentReview] = useState(false);
+  const [persistentLaunch, setPersistentLaunch] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(true);
   const [darkMode, setDarkMode] = useState(() => {
     const saved = localStorage.getItem('darkMode');
@@ -755,10 +768,22 @@ function App() {
     setDarkMode(!darkMode);
   };
 
+  const openPersistentWorkspace = launch => {
+    setPersistentLaunch(launch);
+    setSelectedMenuItem('persistent-generation');
+  };
+
   const getCurrentComponent = () => {
     const menuItem = allMenuItems.find(item => item.id === selectedMenuItem);
     const Component = menuItem?.component;
-    return Component ? <Component /> : <div>Select a menu item</div>;
+    if (!Component) return <div>Select a menu item</div>;
+    if (selectedMenuItem === 'persistent-generation') {
+      return <Component mode={persistentMode} initialLaunch={persistentLaunch} onUnsavedChangesChange={setUnsavedPersistentReview} />;
+    }
+    if (['convert', 'prompt-schema'].includes(selectedMenuItem) && persistentMode === 'api') {
+      return <Component onOpenPersistent={openPersistentWorkspace} />;
+    }
+    return <Component />;
   };
 
   const getCurrentMenuItem = () => {
@@ -1029,6 +1054,10 @@ function App() {
                           <ListItemButton
                             selected={selectedMenuItem === item.id}
                             onClick={() => {
+                              if (selectedMenuItem === 'persistent-generation' && item.id !== selectedMenuItem &&
+                                  unsavedPersistentReview && !window.confirm('Discard the unsaved review?')) return;
+                              if (item.id !== selectedMenuItem) setUnsavedPersistentReview(false);
+                              if (item.id === 'persistent-generation' && item.id !== selectedMenuItem) setPersistentLaunch(null);
                               setSelectedMenuItem(item.id);
                               if (isMobile) setDrawerOpen(false);
                             }}
