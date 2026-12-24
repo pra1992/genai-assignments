@@ -1,0 +1,322 @@
+{
+  "info": {
+    "_postman_id": "cdb95e5e-8733-4429-a587-807e5c16d719",
+    "name": "LangChainRAGSystem",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "45876105",
+    "_collection_link": "https://go.postman.co/collection/45876105-cdb95e5e-8733-4429-a587-807e5c16d719?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "PhaseB1BaselineAndDesignReview",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3001/api/health",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3001",
+          "path": [
+            "api",
+            "health"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Phase2BackendConnectivity",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3001/api/health",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3001",
+          "path": [
+            "api",
+            "health"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Phase3CreateConversation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"conversationId\", pm.response.json().conversation.conversationId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"sourceType\": \"text\",\r\n  \"title\": \"Synthetic test\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3001/api/v1/persistent-generation/conversations",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3001",
+          "path": [
+            "api",
+            "v1",
+            "persistent-generation",
+            "conversations"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Phase4GenerateTestCases",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(executionId, pm.response.json().execution.executionId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "synthetic-turn-1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"sourceType\": \"text\",\r\n    \"mode\": \"baseline\",\r\n    \"query\": \"A user submits a form containing a required name.\",\r\n    \"countMode\": \"custom\",\r\n    \"count\": 1\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3001/api/v1/persistent-generation/conversations/{{conversationId}}/executions",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3001",
+          "path": [
+            "api",
+            "v1",
+            "persistent-generation",
+            "conversations",
+            "{{conversationId}}",
+            "executions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Phase5FeedbackMechanism",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"caseRecordId\", pm.response.json().execution.currentCases[0].currentCase.caseRecordId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3001/api/v1/persistent-generation/conversations/{{conversationId}}/executions/{{executionId}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3001",
+          "path": [
+            "api",
+            "v1",
+            "persistent-generation",
+            "conversations",
+            "{{conversationId}}",
+            "executions",
+            "{{executionId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Phase5Reject",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "revision-1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"action\": \"reject\",\r\n    \"feedback\": \"Include a required-name boundary check.\",\r\n    \"expectedCaseVersion\": 1,\r\n    \"expectedReviewVersion\": 0\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3001/api/v1/persistent-generation/conversations/{{conversationId}}/executions/{{executionId}}/cases/{{caseRecordId}}/reviews",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3001",
+          "path": [
+            "api",
+            "v1",
+            "persistent-generation",
+            "conversations",
+            "{{conversationId}}",
+            "executions",
+            "{{executionId}}",
+            "cases",
+            "{{caseRecordId}}",
+            "reviews"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Phase6HealthCheck",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://127.0.0.1:3001/api/v1/persistent-generation/health",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "3001",
+          "path": [
+            "api",
+            "v1",
+            "persistent-generation",
+            "health"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Phase6Readiness",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://127.0.0.1:3001/api/v1/persistent-generation/readiness",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "3001",
+          "path": [
+            "api",
+            "v1",
+            "persistent-generation",
+            "readiness"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Phase6Metrics",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://127.0.0.1:3001/api/v1/persistent-generation/metrics",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "3001",
+          "path": [
+            "api",
+            "v1",
+            "persistent-generation",
+            "metrics"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "conversationId",
+      "value": ""
+    },
+    {
+      "key": "executionId",
+      "value": ""
+    },
+    {
+      "key": "caseRecordId",
+      "value": ""
+    }
+  ]
+}
