@@ -1,0 +1,15 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Start DeepEval server",
+			"type": "shell",
+			"command": "${workspaceFolder}\\.venv312\\Scripts\\python.exe",
+			"args": [
+				"${workspaceFolder}\\deepeval_server.py"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		}
+	]
+}
